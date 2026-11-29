@@ -27,6 +27,10 @@ class BaseStatusEffect:
     #残りターン取得
     def get_turn(self):
         return self.turn
+
+    #レベル取得
+    def get_level(self):
+        return self.level
     
     #能力変化取得
     def get_modifier(self):

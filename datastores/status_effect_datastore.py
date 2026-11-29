@@ -1,6 +1,7 @@
 from .status_effects.test import PowerCharge
 from .status_effects.slime import Hardening
 from .status_effects.goblin import Blindness,Enraged
+from .status_effects.treasures import ConsecutiveAttacks
 
 class StatusEffectDataStore:
     def __init__(self):
@@ -14,6 +15,9 @@ class StatusEffectDataStore:
             #ゴブリン
             "blindness":Blindness,              #盲目
             "enraged":Enraged,                  #怒り
+
+            #お宝
+            "consecutive_attacks":ConsecutiveAttacks,    #連撃
         
         }
 

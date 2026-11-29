@@ -1,4 +1,4 @@
-from .treasures.floor_1 import RustedKnife,BrokenWand,DirtyCloth,LightStone,BraceletOfChains
+from .treasures.floor_1 import RustedKnife,BrokenWand,DirtyCloth,LightStone,BraceletOfChains,OldEncyclopedia
 
 class TreasuresDataStore:
     def __init__(self):
@@ -9,6 +9,7 @@ class TreasuresDataStore:
             "dirty_cloth":DirtyCloth,                   #汚れた布
             "light_stone":LightStone,                   #軽い石
             "bracelet_of_chains":BraceletOfChains,      #連鎖の輪
+            "OldEncyclopedia":OldEncyclopedia,          #古びた図鑑
 
             #2階
 

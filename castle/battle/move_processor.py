@@ -20,6 +20,8 @@ class MoveProcessor:
         
         self.move = move
         self.user = self.player if is_player else self.enemy
+        #使用技を発動者に記録
+        self.user.moves.set_before_move(move)
         
         self.target = self.enemy if is_player else self.player
         self.message.append(f"{self.user.name}の{self.move.name}！")
@@ -141,7 +143,6 @@ class MoveProcessor:
         else:
             targets = [self.user,self.target]
         
-        print(targets)
         for _target in targets:
             #失敗 確率計算
             if prob(100 - effect_data.acc):

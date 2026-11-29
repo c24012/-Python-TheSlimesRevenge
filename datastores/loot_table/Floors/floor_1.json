@@ -1,0 +1,34 @@
+{
+    "enemy_table": [
+        "goblin",
+        "goblin",
+        "goblin"
+    ],
+    "treasure_table": [
+        {
+            "item": "rusted_knife",
+            "rarity": "common"
+        },
+        {
+            "item": "broken_wand",
+            "rarity": "common"
+        },
+        {
+            "item": "dirty_cloth",
+            "rarity": "common"
+        },
+        {
+            "item": "light_stone",
+            "rarity": "common"
+        },
+        {
+            "item": "bracelet_of_chains",
+            "rarity": "superrare"
+        }
+    ],
+    "event_table": [
+        "event_1",
+        "event_2"
+    ]
+    
+}

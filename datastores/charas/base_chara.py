@@ -19,7 +19,7 @@ class BaseChara:
         self.stats.hp = max(self.stats.hp - value,0)
         if self.stats.hp == 0:
             self.is_dead = True
-            
+    
     #体力回復
     def recover_hp(self,value):
         self.stats.hp = min(self.stats.hp + value,self.stats.max_hp)
@@ -123,8 +123,8 @@ class BaseModifiers:
         
 #--状態変化クラス--#
 class BaseStatusEffects:
-    def __init__(self,effects=[]):
-        self.effects = effects
+    def __init__(self):
+        self.effects = []
         
     #状態変化を付与
     def add_effect(self,effect):
@@ -184,6 +184,7 @@ class BaseMoves:
             if move is not None:
                 moves.append(move)
         self.moves = moves
+        self.before_move = None
         
     def get_move(self,move_name):
         for move in self.moves:
@@ -193,4 +194,10 @@ class BaseMoves:
     
     def add_move(self,move):
         self.moves.append(move)
+
+    def set_before_move(self,move):
+        self.before_move = move
+
+    def reset_before_move(self):
+        self.before_move = None
 

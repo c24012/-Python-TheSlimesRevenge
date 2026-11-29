@@ -14,24 +14,24 @@ class Goblin(BaseChara):
         
     #行動AI
     def action(self,player):
-        """ attack:攻撃, pounce:飛びかかる, sand_attack:砂かけ, taunt:挑発, observe:様子を見る, rest:休憩 """
+        """ 攻撃, 飛びかかる, 砂かけ, 挑発, 様子を見る, 休憩 """
         
-        moves = [["attack",2],["pounce",1],["observe",1]]
+        moves = [["攻撃",2],["飛びかかる",1],["砂かけ",1]]
         
         #プレイヤーが怒り状態じゃなければ挑発
         if not player.status_effects.has_effect(effect_name="怒り"):
-            moves.append(["taunt",3])
+            moves.append(["挑発",3])
         #プレイヤーが盲目状態じゃなければ砂かけ
         if not player.status_effects.has_effect(effect_name="盲目"):
-            moves.append(["sand_attack",3])
+            moves.append(["砂かけ",3])
             
         #残り体力が1/3以下の場合、飛びかかるか様子を見るの2択
         if self.stats.hp <= self.stats.max_hp // 3:
-            moves = [["pounce",2],["observe",1]]
+            moves = [["飛びかかる",2],["様子を見る",1]]
             
         #STが半分以下の場合,休憩を追加
         if self.stats.st <= self.stats.max_st // 2:
-            moves.append(["rest",1])
+            moves.append(["休憩",1])
         
         #ST不足の技は除外
         moves = self.exclude_move_list(moves)

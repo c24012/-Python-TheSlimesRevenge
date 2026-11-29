@@ -1,5 +1,5 @@
 from common import enter
-from datastores.chara_datastore import CharaDataStore as CharaDS
+from datastores.chara_datastore import CharaDataStore as CStore
 from castle.battle.battle import Battle
 from .floor_ui import FloorUI
 
@@ -55,13 +55,21 @@ class Floor:
         
     #--モンスターとの戦闘--#
     def battle(self):
-        is_win = Battle(self.player,CharaDS.inst["ゴブリン"]()).get_result()
+        is_win = Battle(self.player,CStore().inst("goblin")).get_result()
         if is_win:
             self.bleak_room()
         else:
             self.exit_castle(is_defeated_king=False)
+
+    #--お宝採集--#
+    def treasure_hunt(self):
+        pass
+
+    #--探索--#
+    def explore(self):
+        pass
             
-    #休憩部屋
+    #--休憩部屋--#
     def bleak_room(self):
         #休憩してHP(1/3)とTP(全回復)を回復
         hp_amount = self.player.stats.max_hp // 3

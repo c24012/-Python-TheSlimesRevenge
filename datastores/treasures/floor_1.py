@@ -34,19 +34,27 @@ class LightStone(BaseTreasure):
     def __init__(self):
         super().__init__(
             name = "軽い石",
-            stats = SCV(at=5,df=5,sp=10)
+            stats = SCV(at=6,df=6,sp=10)
             )
-        self.set_info("装備品:攻撃+5,防御+5,俊敏+10")
+        self.set_info("装備品:攻撃+6,防御+6,俊敏+10")
         
 #連鎖の輪
 class BraceletOfChains(BaseTreasure):
     def __init__(self):
         super().__init__(
             name = "連鎖の輪",
-            effects = [SEFT(name="blindness",target='o',acc=100,turn=3)]
+            effects = [SEFT(name="consecutive_attacks",target='s',acc=100,level=1)]
             )
-        self.set_info("戦闘開始時 盲目(ターン3) を相手に付与")
+        self.set_info("戦闘開始時 連撃(Lv1) を自分に付与")
     #--戦闘開始イベント--#
     def on_start_battle(self):
         #状態変化を付与
         self.add_status_effect(self.effects)
+
+#古びた図鑑
+class OldEncyclopedia(BaseTreasure):
+    def __init__(self):
+        super().__init__(
+            name = "古びた図鑑",
+            )
+        self.set_info("戦闘前にモンスター名を確認できる")

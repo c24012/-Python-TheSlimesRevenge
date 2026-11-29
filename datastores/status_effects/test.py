@@ -7,6 +7,6 @@ class PowerCharge(BaseStatusEffect):
             name = "ためる",
             level = level
             )
-        self.set_info("攻撃+[Lv×2]",
+        self.set_info("攻撃+[1×Lv]",
                       "物理技を使用すると効果を失う")
 

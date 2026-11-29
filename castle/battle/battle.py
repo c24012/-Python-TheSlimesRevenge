@@ -1,4 +1,4 @@
-from common import enter
+from common import enter,prob
 from .battle_ui import BattleUI
 from .move_processor import MoveProcessor
 
@@ -80,11 +80,26 @@ class Battle:
         self.player.calculate_treasures_stats()
         #状態変化による能力変化の更新
         self.player.calculate_modifier()
+
         #行動
         turn = 1
         while turn > 0:
             self.select_action()
             turn -= 1
+
+            #死亡確認
+            result = self.is_dead_check()
+            if result is not None:
+                break
+
+            #連撃状態が付与されているかつ、物理攻撃時、確率で再度行動できる
+            if self.player.status_effects.has_effect(effect_name="連撃"):
+                if self.player.moves.before_move is not None and self.player.moves.before_move.category == "physical":
+                    effect = self.player.status_effects.get_effect(effect_name="連撃")
+                    if prob(90*effect.get_level()):  # [10%×Lv]の確率で再度行動
+                        enter(self.ui.free,args=[[f"{self.player.name}の連撃の効果が発動した！"]])
+                        turn += 1
+
         #行動終了イベント発火
         for effect in self.player.status_effects.effects:
             effect.on_action_end()
