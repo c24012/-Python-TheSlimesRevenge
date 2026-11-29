@@ -1,12 +1,13 @@
 from common import enter
 from datastores.chara_datastore import CharaDataStore as CStore
 from castle.battle.battle import Battle
+from castle.treasure_hunt.treasure_hunt import TreasureHunt
 from .floor_ui import FloorUI
 
 class Floor:
     def __init__(self,player):
         self.player = player
-        self.floor = [1]
+        self.floor = 1
         self.ui = FloorUI(player,self.floor)
         self.is_defeated_king = None
         self.start()
@@ -17,7 +18,7 @@ class Floor:
        
     #次のフロアへ
     def next_floor(self):
-        self.floor[0] += 1
+        self.floor += 1
         self.start()
         
     #魔王城から脱出
@@ -39,7 +40,7 @@ class Floor:
             self.battle()
         # <2:お宝採集> お宝採集へ
         elif result == 2:
-            pass
+            self.treasure_hunt()
         # <3:探索> 探索へ
         elif result == 3:
             pass
@@ -63,7 +64,7 @@ class Floor:
 
     #--お宝採集--#
     def treasure_hunt(self):
-        pass
+        _ = TreasureHunt(self.player,self.floor)
 
     #--探索--#
     def explore(self):

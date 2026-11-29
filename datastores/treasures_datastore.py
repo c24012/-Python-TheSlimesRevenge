@@ -9,7 +9,7 @@ class TreasuresDataStore:
             "dirty_cloth":DirtyCloth,                   #汚れた布
             "light_stone":LightStone,                   #軽い石
             "bracelet_of_chains":BraceletOfChains,      #連鎖の輪
-            "OldEncyclopedia":OldEncyclopedia,          #古びた図鑑
+            "old_encyclopedia":OldEncyclopedia,          #古びた図鑑
 
             #2階
 

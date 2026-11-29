@@ -18,7 +18,7 @@ class Panel:
         self.build_frame_top()
         self.build_frame_under()
         
-        print("\n\n\n\n\n\n\n\n")
+        print("\n"*10)
         
         print(self.scene_panel,end="")
         print(self.frame_top,end="")

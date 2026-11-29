@@ -10,7 +10,7 @@ class FloorUI:
         self.floor = floor
             
     def get_f(self):
-        return floor_text[self.floor[0]]
+        return floor_text[self.floor]
     
     #--入り--#
     def enter_floor(self,redo=False):

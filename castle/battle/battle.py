@@ -39,6 +39,7 @@ class Battle:
             #死亡確認
             result = self.is_dead_check()
             if result is not None:
+                self.finish_battle()
                 return result
             
             #敵の行動
@@ -47,6 +48,7 @@ class Battle:
             #死亡確認
             result = self.is_dead_check()
             if result is not None:
+                self.finish_battle()
                 return result
             
             #状態チェック
@@ -178,17 +180,15 @@ class Battle:
     #--死亡チェック--#
     def is_dead_check(self):
         if self.player.is_dead:
-            enter(self.ui.battle_end,args=[f"{self.player.name}は死んでしまった.."])
+            
             return False
         elif self.enemy.is_dead:
             enter(self.ui.battle_end,args=[f"{self.enemy.name}を倒した！"])
-            #技の習得へ
-            self.learn_move()
             return True
         else:
             return None
         
-    #敵の技を習得
+    #--敵の技を習得--#
     def learn_move(self):
         #相手の模倣できる技を取得
         moves = []
@@ -219,6 +219,18 @@ class Battle:
             if 1 <= result <= 9 and isinstance(result,int):
                 self.player.moves.add_move(moves[result-1])
                 enter(self.ui.free,args=[[f"{self.player.name}は{moves[result-1].name}をおぼえた！"]])
+
+    #--戦闘終了後処理--#
+    def finish_battle(self):
+        if self.player.is_dead:
+            enter(self.ui.battle_end,args=[f"{self.player.name}は死んでしまった.."])
+        else:
+            enter(self.ui.battle_end,args=[f"{self.enemy.name}を倒した！"])
+            #技の習得へ
+            self.learn_move()
+
+        
+
         
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
         

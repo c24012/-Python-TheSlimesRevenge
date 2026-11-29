@@ -1,5 +1,6 @@
 import unicodedata
 import random
+import json
 
 #--文字数取得(全角は2文字扱い)--#
 def text_width(text):
@@ -52,11 +53,35 @@ def prob(persent):
     return num <= int(persent)
     
 #--重み付き確率--#
-def choice(items):
+def choice(items,count=1):
     elements,weights = map(list,zip(*items))
-    return random.choices(elements,weights)[0]
-    
-    
+    if count == 1:
+        return random.choices(elements,weights=weights)[0]
+    else:
+        choices = []
+        for i in range(count):
+            sumple = random.choices(elements,weights=weights)[0]
+            weights.remove(weights[elements.index(sumple)])
+            elements.remove(sumple)
+            choices.append(sumple)
+        return choices
+            
+#--JSON読み込み--#
+def load_json(file_path):
+    with open(f"datastores/loot_tables/{file_path}", 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+treasures_data = load_json(f"floors/floor_1.json")["treasures"]
+treasures_weights = []
+for treasure in treasures_data:
+    if treasure["rarity"] == "common":
+        treasures_weights.append((treasure, 60))
+    elif treasure["rarity"] == "rare":
+        treasures_weights.append((treasure, 30))
+    elif treasure["rarity"] == "superrare":
+        treasures_weights.append((treasure, 10))
+choice_result = choice(treasures_weights,count=3)
+print([(data["tag"],data["rarity"]) for data in choice_result])
         
         
         
