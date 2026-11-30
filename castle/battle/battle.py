@@ -423,7 +423,7 @@ class Battle:
                 
     #--お宝詳細--#
     def treasure_info(self,page,num):
-        #技データを取得
+        #お宝データを取得
         treasure = self.player.treasures.treasures[page*9 + num - 1]
         #付与する状態の数を取得
         effect_cocunt = 0 if treasure.effects is None else len(treasure.effects)

@@ -52,7 +52,7 @@ def prob(persent):
     num = random.randint(1, 100)
     return num <= int(persent)
     
-#--重み付き確率--#
+#--重み付き抽選--#
 def choice(items,count=1):
     elements,weights = map(list,zip(*items))
     if count == 1:
@@ -65,23 +65,16 @@ def choice(items,count=1):
             elements.remove(sumple)
             choices.append(sumple)
         return choices
+
+#--重みなし抽選(1つ)--#
+def picup(items):
+    return random.choice(items)
             
 #--JSON読み込み--#
 def load_json(file_path):
     with open(f"datastores/loot_tables/{file_path}", 'r', encoding='utf-8') as f:
         return json.load(f)
 
-treasures_data = load_json(f"floors/floor_1.json")["treasures"]
-treasures_weights = []
-for treasure in treasures_data:
-    if treasure["rarity"] == "common":
-        treasures_weights.append((treasure, 60))
-    elif treasure["rarity"] == "rare":
-        treasures_weights.append((treasure, 30))
-    elif treasure["rarity"] == "superrare":
-        treasures_weights.append((treasure, 10))
-choice_result = choice(treasures_weights,count=3)
-print([(data["tag"],data["rarity"]) for data in choice_result])
         
         
         

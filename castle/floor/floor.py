@@ -1,4 +1,4 @@
-from common import enter
+from common import enter,load_json,picup
 from datastores.chara_datastore import CharaDataStore as CStore
 from castle.battle.battle import Battle
 from castle.treasure_hunt.treasure_hunt import TreasureHunt
@@ -7,23 +7,35 @@ from .floor_ui import FloorUI
 class Floor:
     def __init__(self,player):
         self.player = player
-        self.floor = 1
+        self.floor = [1]
         self.ui = FloorUI(player,self.floor)
+        self.enemy = None
         self.is_defeated_king = None
         self.start()
         
     def start(self):
+       #導入
        enter(self.ui.enter_floor)
+       #出現モンスターを抽選
+       self.choice_enemy()
+       #行動選択へ
        self.select_action()
        
     #次のフロアへ
     def next_floor(self):
-        self.floor += 1
+        self.floor[0] += 1
         self.start()
         
     #魔王城から脱出
     def exit_castle(self,is_defeated_king):
         self.is_defeated_king = is_defeated_king
+
+    #モンスターを抽選
+    def choice_enemy(self):
+        enemys_data = load_json(f"floors/floor_{self.floor[0]}.json")["enemys"]
+        enemy_tag = picup(enemys_data)
+        self.enemy = CStore().inst(enemy_tag)
+        
        
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
         
@@ -56,7 +68,7 @@ class Floor:
         
     #--モンスターとの戦闘--#
     def battle(self):
-        is_win = Battle(self.player,CStore().inst("goblin")).get_result()
+        is_win = Battle(self.player,self.enemy).get_result()
         if is_win:
             self.bleak_room()
         else:
@@ -64,7 +76,8 @@ class Floor:
 
     #--お宝採集--#
     def treasure_hunt(self):
-        _ = TreasureHunt(self.player,self.floor)
+        _ = TreasureHunt(self.player,self.floor[0])
+        self.bleak_room()
 
     #--探索--#
     def explore(self):

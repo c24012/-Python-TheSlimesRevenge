@@ -36,6 +36,61 @@ class TreasureHuntUI:
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,"お宝採集",redo)
 
+    #--お宝入手--#
+    def got_a_treasure(self,treasure,redo=False):
+        texts = []
+        texts.append([2,text.text(f"「{treasure.name}」を手に入れた！",head=1)])
+    
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,"お宝採集",redo)
+
+    #--お宝詳細--#
+    def treasure_info(self,treasure,redo=False):
+        texts = []
+        texts.append([1,text.text(f" [ {treasure.name} ]")])
+        
+        for i in range(len(treasure.info)):
+            texts.append([3+i,text.text(treasure.info[i],head=3)])
+            
+        if treasure.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{treasure.effects[0].instance_effect().name}"
+            if len(treasure.effects) == 2:
+                effect_texts += f",2:{treasure.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
+        
+        texts.append([7,text.text("(Enter)",head=40)])
+        
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,"お宝詳細",redo)
+    
+    #--お宝の付与状態詳細--#
+    def status_effect_info_from_treasure(self,effect_class,redo=False):
+
+        effect = effect_class.instance_effect()
+
+        type_text =""
+        if effect.turn is not None and effect.level is not None:
+            type_text = "ターンX , Lv:X"
+        elif effect.turn is not None:
+            type_text = "ターンX"
+        else:
+            type_text = "Lv:X"
+        
+        texts = []
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        
+        for i in range(len(effect.info)):
+            texts.append([3+i,text.text(effect.info[i],head=3)])
+        
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,"状態詳細",redo)
 
 
     #-- ↓ シーン共通関数 ↓ --#
