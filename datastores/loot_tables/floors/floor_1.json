@@ -32,6 +32,7 @@
     ],
     "events": [
         "test_event",
+        "test_event",
         "test_event"
     ]
 }

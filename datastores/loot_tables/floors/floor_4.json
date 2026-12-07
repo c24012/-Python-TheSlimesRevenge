@@ -1,0 +1,38 @@
+{
+    "enemys": [
+        "goblin",
+        "goblin",
+        "goblin"
+    ],
+    "treasures": [
+        {
+            "tag": "rusted_knife",
+            "rarity": "common"
+        },
+        {
+            "tag": "broken_wand",
+            "rarity": "common"
+        },
+        {
+            "tag": "dirty_cloth",
+            "rarity": "common"
+        },
+        {
+            "tag": "light_stone",
+            "rarity": "common"
+        },
+        {
+            "tag": "old_encyclopedia",
+            "rarity": "rare"
+        },
+        {
+            "tag": "bracelet_of_chains",
+            "rarity": "superrare"
+        }
+    ],
+    "events": [
+        "test_event",
+        "test_event",
+        "test_event"
+    ]
+}

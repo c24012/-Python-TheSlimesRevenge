@@ -216,6 +216,16 @@ class FloorUI:
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,"状態詳細",redo)
+
+    #--リタイア--#
+    def retire(self,redo=False):
+        texts = []
+        texts.append([2,text.center(f"挑戦を諦めてゲームを終了しますか？")])
+        texts.append([4,text.center(f"")])
+        texts.append([6,text.center(f"(y:諦める / n:もどる)")])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,"リタイア",redo)
     
     #-- ↓ シーン共通関数 ↓ --#
         

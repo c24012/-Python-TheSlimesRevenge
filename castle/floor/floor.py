@@ -47,7 +47,7 @@ class Floor:
         
         # <0:リタイア> リタイア確認へ
         if result == 0 or result is None:
-            pass
+            self.retire()
         # <1:戦闘> モンスターと戦闘開始
         elif result == 1:
             self.battle()
@@ -66,6 +66,14 @@ class Floor:
         # <6:お宝確認> お宝確認へ
         elif result == 6:
             self.treasure_list(0)
+
+    #--リタイア--#
+    def retire(self):
+        result = enter(self.ui.retire,is_closed=True)
+        if result == "y":
+            pass
+        else:
+            self.select_action()
         
     #--モンスターとの戦闘--#
     def battle(self):

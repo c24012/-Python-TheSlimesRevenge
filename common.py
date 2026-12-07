@@ -37,7 +37,7 @@ def enter(ui_method,max_num=0,args=None,is_info=False,is_back=False,is_next=Fals
             ui_method(is_redo)
         else:
             ui_method(*args,is_redo)
-        if max_num == 0:
+        if max_num == 0 and not is_closed:
             input()
             return 0
         else:
