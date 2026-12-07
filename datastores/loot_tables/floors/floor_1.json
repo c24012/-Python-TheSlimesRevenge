@@ -1,7 +1,4 @@
 {
-    "test":{
-        "name": "testA"
-    },
     "enemys": [
         "goblin",
         "goblin",
@@ -34,8 +31,7 @@
         }
     ],
     "events": [
-        "event_1",
-        "event_2"
+        "test_event",
+        "test_event"
     ]
-    
 }

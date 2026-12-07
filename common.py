@@ -9,6 +9,26 @@ def text_width(text):
         count += 2 if unicodedata.east_asian_width(c) in 'FWA' else 1
     return count
 
+#--文字を指定文字数で改行--#
+def split_text(text, max_length,indent=0):
+    current_length = 0
+    texts = []
+    line = ""
+    for char in text:
+        char_length = 2 if unicodedata.east_asian_width(char) in 'FWA' else 1
+        if current_length + char_length > max_length - (indent if len(texts) > 0 else 0):
+            if indent > 0 and len(texts) > 0:
+                line = " " * indent + line
+            texts.append(line)
+            line = char
+            current_length = char_length
+        line += char
+        current_length += char_length
+    if indent > 0 and len(texts) > 0:
+        line = " " * indent + line
+    texts.append(line)  # 最後の行を追加
+    return texts
+
 #--入力処理--#
 def enter(ui_method,max_num=0,args=None,is_info=False,is_back=False,is_next=False,is_before=False,is_closed=False):
     is_redo = False
@@ -19,7 +39,7 @@ def enter(ui_method,max_num=0,args=None,is_info=False,is_back=False,is_next=Fals
             ui_method(*args,is_redo)
         if max_num == 0:
             input()
-            return
+            return 0
         else:
             try:
                 value = input()
@@ -67,12 +87,12 @@ def choice(items,count=1):
         return choices
 
 #--重みなし抽選(1つ)--#
-def picup(items):
+def pickup(items):
     return random.choice(items)
             
 #--JSON読み込み--#
 def load_json(file_path):
-    with open(f"datastores/loot_tables/{file_path}", 'r', encoding='utf-8') as f:
+    with open(f"{file_path}", 'r', encoding='utf-8') as f:
         return json.load(f)
 
         

@@ -3,20 +3,21 @@ from .battle_ui import BattleUI
 from .move_processor import MoveProcessor
 
 class Battle:
-    def __init__(self,player,enemy):
+    def __init__(self,player,enemy,encount_text=None):
         self.ui = BattleUI(player,enemy)
         self.mp = MoveProcessor(player,enemy,self.ui)
         self.player = player
         self.enemy = enemy
-        self.is_win = self.start()
+        self.encount_text = encount_text
         self.battle_turn = 0
+        self.is_win = self.start()
     
     def get_result(self):
         return self.is_win
     
     def start(self):
         #遭遇
-        self.encount()
+        self.encount(self.encount_text)
 
         #所持中のお宝にバトルクラスを登録
         self.player.treasures.set_battle_class(self)
@@ -59,9 +60,9 @@ class Battle:
             self.enemy.recover_st(1)
         
     #--遭遇--#
-    def encount(self):
+    def encount(self, text):
         #UI表示
-        enter(self.ui.encount)
+        enter(self.ui.encount,args=[text])
         
     #--プレイヤーの行動--#
     def player_turn(self):

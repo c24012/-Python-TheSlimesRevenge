@@ -29,7 +29,7 @@ class BaseMove:
 #技が持つ状態付与のデータ
 class StatusEffectForMove:
     def __init__(self,name,target,acc=100,turn=None,level=None):
-        self.effect = SEStore().get_effect(name)
+        self.effect = SEStore().get_class(name)
         self.target = target
         self.acc = acc
         self.turn = turn

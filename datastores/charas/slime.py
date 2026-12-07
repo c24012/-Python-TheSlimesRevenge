@@ -58,30 +58,42 @@ class Moves(BaseMoves):
 #--お宝--#
 class Treasures:
     def __init__(self):
-        treasure_names = [
+        treasure_tags = [
             "rusted_knife",        #錆びたナイフ
             "broken_wand",         #折れかけの杖
             "dirty_cloth",         #汚れた布
-            "light_stone",         #軽い石
-            "bracelet_of_chains",  #連鎖の輪
+            #"light_stone",         #軽い石
+            #"bracelet_of_chains",  #連鎖の輪
             ]
-        self.init_inst(treasure_names)
+        self.init_inst(treasure_tags)
 
-    def init_inst(self, treasure_names):
+    def init_inst(self, treasure_tags):
         store = TStore()
         self.treasures = []
-        for name in treasure_names:
-            self.treasures.append(store.inst(name))
+        for tag in treasure_tags:
+            self.treasures.append(store.inst(tag))
         
     def add_treasure(self,treasure):
         self.treasures.append(treasure)
         
     def remove_treasure(self,treasure):
-        self.treasures.remove(treasure)
+        _treasure = next((x for x in self.treasures if isinstance(x,type(treasure))),None)
+        if _treasure is None:
+            raise ValueError(f"お宝:{_treasure.name} はお宝リストに存在しません")
+        self.treasures.remove(_treasure)
         
-    def has_treasure(self,treasure=None,name=None):
-        pass
-
+    def has_treasure(self,tag=None,treasure=None,name=None):
+        treasure_class = None
+        if tag is not None:
+            treasure_class = TStore().get_class(tag)
+        elif treasure is not None:
+            treasure_class = type(treasure)
+        elif name is not None:
+            _sumple = next((x for x in self.treasures if x.name == name),None)
+            return _sumple is not None
+        _treasure = next((x for x in self.treasures if isinstance(x,treasure_class)),None)
+        return _treasure is not None
+        
     def get_len(self):
         return len(self.treasures)
 

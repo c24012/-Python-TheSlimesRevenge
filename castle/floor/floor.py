@@ -1,7 +1,8 @@
-from common import enter,load_json,picup
+from common import enter,load_json,pickup
 from datastores.chara_datastore import CharaDataStore as CStore
 from castle.battle.battle import Battle
 from castle.treasure_hunt.treasure_hunt import TreasureHunt
+from castle.explore.explore import Explore
 from .floor_ui import FloorUI
 
 class Floor:
@@ -32,8 +33,8 @@ class Floor:
 
     #モンスターを抽選
     def choice_enemy(self):
-        enemys_data = load_json(f"floors/floor_{self.floor[0]}.json")["enemys"]
-        enemy_tag = picup(enemys_data)
+        enemys_data = load_json(f"datastores/loot_tables/floors/floor_{self.floor[0]}.json")["enemys"]
+        enemy_tag = pickup(enemys_data)
         self.enemy = CStore().inst(enemy_tag)
         
        
@@ -55,7 +56,7 @@ class Floor:
             self.treasure_hunt()
         # <3:探索> 探索へ
         elif result == 3:
-            pass
+            self.explore()
         # <4:技確認> 技確認へ
         elif result == 4:
             self.move_list(0)
@@ -76,12 +77,13 @@ class Floor:
 
     #--お宝採集--#
     def treasure_hunt(self):
-        _ = TreasureHunt(self.player,self.floor[0])
+        TreasureHunt(self.player,self.floor[0])
         self.bleak_room()
 
     #--探索--#
     def explore(self):
-        pass
+        Explore(self.player,self.floor[0])
+        self.bleak_room()
             
     #--休憩部屋--#
     def bleak_room(self):

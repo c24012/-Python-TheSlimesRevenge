@@ -176,11 +176,11 @@ class BaseStatusEffects:
     
 #--技クラス--#
 class BaseMoves:
-    def __init__(self,move_names):
+    def __init__(self,move_tags):
         store = MStore()
         moves = []
-        for name in move_names:
-            move = store.inst(move_name=name)
+        for tag in move_tags:
+            move = store.inst(tag)
             if move is not None:
                 moves.append(move)
         self.moves = moves
@@ -191,9 +191,30 @@ class BaseMoves:
             if move.name == move_name:
                 return move
         return None
+
+    def has_move(self,tag=None,move=None,name=None):
+        move_class = None
+        if tag is not None:
+            move_class = MStore().get_class(tag)
+        elif move is not None:
+            move_class = type(move)
+        elif name is not None:
+            _move = next((x for x in self.moves if x.name == name),None)
+            return _move is not None
+        _move = next((x for x in self.moves if isinstance(x,move_class)),None)
+        return _move is not None
     
     def add_move(self,move):
         self.moves.append(move)
+
+    def remove_move(self,move):
+        _move = next((x for x in self.moves if isinstance(x,type(move))),None)
+        if _move is None:
+            raise ValueError(f"技:{move.name} は技リストに存在しません")
+        self.moves.remove(_move)
+
+    def get_len(self):
+        return len(self.moves)
 
     def set_before_move(self,move):
         self.before_move = move

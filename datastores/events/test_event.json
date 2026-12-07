@@ -1,0 +1,78 @@
+{
+    "tag": "test_event",
+    "name": "テストイベント",
+    "main_event": {
+        "text": [
+            "これはテストイベントです。",
+            "選択肢を選んでください。"
+        ],
+        "choices": {
+            "message": "どれにする？",
+            "choice1":{
+                "text": "選択肢1",
+                "next_event": "sub_event_1"
+            },
+            "choice2": {
+                "text": "選択肢2",
+                "next_event": "sub_event_2"
+            },
+            "choice3": {
+                "text": "選択肢3",
+                "next_event": "sub_event_3"
+            },
+            "choice4": {
+                "text": "選択肢4",
+                "next_event": "sub_event_4"
+            }
+        }
+    },
+    "sub_event_1": {
+        "text": ["選択肢1:お宝を取得"],
+        "add_treasure": 
+            {
+                "tag": "rusted_knife",
+                "prob": 70,
+                "miss_text": "お宝は見つかりませんでした"
+        }
+    },
+    "sub_event_2": {
+        "text": ["選択肢2:敵と戦闘"],
+        "battle": {
+            "enemy_tag": "goblin",
+            "prob": 100,
+            "miss_text": "敵は見つかりませんでした",
+            "effect": {
+                "tag": "blindness",
+                "source": "o",
+                "turn": 2
+            },
+            "encount_text": "ぐっすり眠っているようだ"
+        }
+    },
+    "sub_event_3": {
+        "text": ["選択肢3:技を忘れる"],
+        "remove_move": {
+            "type": "random"
+        }
+    },
+    "sub_event_4": {
+        "text": ["選択肢4:技を取得"],
+        "get_move": {
+            "tag": "attack",
+            "prob": 100,
+            "miss_text": "技を覚えられませんでした"
+        }
+    },
+    "sub_event_5": {
+        "text": [
+            "選択肢5:お宝を失う",
+            "失うお宝を選んでください。"
+        ],
+        "remove_treasure": {
+            "type":"select"
+        }
+    },
+    "cancel":{
+        "text":["イベントがキャンセルされました"]
+    }
+}

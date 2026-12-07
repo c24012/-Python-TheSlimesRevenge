@@ -9,10 +9,14 @@ class BattleUI:
         self.enemy = enemy
                 
     #--遭遇--#
-    def encount(self,redo=False):
+    def encount(self,message, redo=False):
         texts = []
+        print(self.enemy.name)
         texts.append([2,text.center(f"{self.enemy.name}が現れた！")])
-        texts.append([5,text.center(self.enemy.encount_ms)])
+        if text is not None:
+            texts.append([5,text.center(message)])
+        else:
+            texts.append([5,text.center(self.enemy.encount_ms)])
         texts.append([7,text.text("(Enter)",head=40)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)

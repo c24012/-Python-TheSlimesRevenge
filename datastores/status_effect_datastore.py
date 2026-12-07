@@ -22,17 +22,17 @@ class StatusEffectDataStore:
         }
 
     #-指定状態を生成-#
-    def inst(self,effect_name,*args):
-        if effect_name in self.status_effects_data:
+    def inst(self,effect_tag,*args):
+        if effect_tag in self.status_effects_data:
             if args:
-                return self.status_effects_data[effect_name](*args)
-            return self.status_effects_data[effect_name]()
+                return self.status_effects_data[effect_tag](*args)
+            return self.status_effects_data[effect_tag]()
         else:
-            raise ValueError(f"Status Effect '{effect_name}' not found in StatusEffectDataStore.")
+            raise ValueError(f"状態:'{effect_tag}' はリストに存在しません。")
 
     #-指定状態を取得-#
-    def get_effect(self,effect_name):
-        result = self.status_effects_data.get(effect_name)
+    def get_class(self,effect_tag):
+        result = self.status_effects_data.get(effect_tag)
         if result is None:
-            raise ValueError(f"Status Effect '{effect_name}' not found in StatusEffectDataStore.")
+            raise ValueError(f"状態:'{effect_tag}' はリストに存在しません。")
         return result

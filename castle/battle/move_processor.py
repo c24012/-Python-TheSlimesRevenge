@@ -104,12 +104,11 @@ class MoveProcessor:
                 damage = max(int(damage * 0.3), 1)
         
         #技が命中
-        if not any(avoids):
-            if damage <= 0:
-                damage_text = "{self.target.name}はダメージを受けていない"
-            else:
-                damage_text = f"{self.target.name}は{damage}のダメージ"
-                self.target.damage(damage)
+        if damage <= 0:
+            damage_text = f"{self.target.name}はダメージを受けていない"
+        else:
+            damage_text = f"{self.target.name}は{damage}のダメージ"
+            self.target.damage(damage)
         self.message.append(damage_text)
         return True
     

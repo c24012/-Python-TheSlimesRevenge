@@ -21,11 +21,18 @@ class MoveDataStore:
         }
     
     #-指定技を生成-#
-    def inst(self,move_name,*args):
-        if move_name in self.moves_data:
+    def inst(self,move_tag,*args):
+        if move_tag in self.moves_data:
             if args:
-                return self.moves_data[move_name](*args)
-            return self.moves_data[move_name]()
+                return self.moves_data[move_tag](*args)
+            return self.moves_data[move_tag]()
         else:
-            raise ValueError(f"Move '{move_name}' not found in MoveDataStore.")
+            raise ValueError(f"技:'{move_tag}' はリストに存在しません。")
+
+    #-指定技クラスを取得-#
+    def get_class(self,move_tag):
+        result = self.moves_data.get(move_tag)
+        if result is None:
+            raise ValueError(f"技:'{move_tag}' はリストに存在しません。")
+        return result
     

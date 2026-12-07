@@ -20,7 +20,7 @@ class TreasureHunt:
 
     #--お宝の抽選--#
     def choices_treasure(self):
-        treasures_data = load_json(f"floors/floor_{self.floor}.json")["treasures"]
+        treasures_data = load_json(f"datastores/loot_tables/floors/floor_{self.floor}.json")["treasures"]
         treasures_weights = []
         #レア度で重み付け
         for treasure in treasures_data:

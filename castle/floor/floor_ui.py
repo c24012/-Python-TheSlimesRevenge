@@ -38,7 +38,7 @@ class FloorUI:
         self.show_panel(info,f"{self.get_f()}階",redo)
         
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
-        
+    
     #--行動選択--#
     def select_action(self,redo=False):
         texts = []
