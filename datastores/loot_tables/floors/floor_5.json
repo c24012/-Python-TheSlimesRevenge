@@ -31,8 +31,8 @@
         }
     ],
     "events": [
-        "test_event",
-        "test_event",
-        "test_event"
+        "stealthy_steps",
+        "stealthy_steps",
+        "stealthy_steps"
     ]
-}s
+}

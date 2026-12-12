@@ -1,13 +1,14 @@
 from common import enter,prob
 
 class MoveProcessor:
-    def __init__(self,player,enemy,ui):
+    def __init__(self,player,enemy,ui,battle_class):
         self.player = player
         self.enemy = enemy
         self.move = None
         self.user = None
         self.target = None
         self.ui = ui
+        self.battle_class = battle_class
         self.message = []
         
     #技を使用
@@ -133,6 +134,7 @@ class MoveProcessor:
         if is_player is not None:
             self.user = self.player if is_player else self.enemy
             self.target = self.enemy if is_player else self.player
+            self.message.clear()
         
         targets = []
         if effect_data.target == 's':
@@ -151,6 +153,8 @@ class MoveProcessor:
             _effect = effect_data.instance_effect()
             source = "s" if _target == self.user else "o"
             _effect.set_source(source)
+            #バトルクラスを登録
+            _effect.set_battle_class(self.battle_class)
              
             #すでに付与されている場合
             if _target.status_effects.has_effect(effect_data.effect):
@@ -173,9 +177,19 @@ class MoveProcessor:
             else:
                 self.message.append(f"{_target.name}は{_effect.name}状態になった")
                 _target.status_effects.add_effect(_effect)
+
+        if is_player is not None:
+            #UIを表示
+            enter(self.ui.free,args=[self.message])
     
     #HP回復
-    def recovey_hp(self,value,target):
+    def recovey_hp(self,value,target,is_player=None):
+        #外部からUserとTargetを指定する場合
+        if is_player is not None:
+            self.user = self.player if is_player else self.enemy
+            self.target = self.enemy if is_player else self.player
+            self.message.clear()
+
         targets = []
         if target == 's':
             targets = [self.user]
@@ -188,9 +202,18 @@ class MoveProcessor:
             #HP回復
             self.message.append(f"{_target.name}のHPは{value}回復した")
             _target.recover_hp(value)
+
+        if is_player is not None:
+            #UIを表示
+            enter(self.ui.free,args=[self.message])
     
     #ST回復
-    def recovey_st(self,value,target):
+    def recovey_st(self,value,target,is_player=None):
+        #外部からUserとTargetを指定する場合
+        if is_player is not None:
+            self.user = self.player if is_player else self.enemy
+            self.target = self.enemy if is_player else self.player
+
         targets = []
         if target == 's':
             targets = [self.user]

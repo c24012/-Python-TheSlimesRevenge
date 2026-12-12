@@ -59,11 +59,12 @@ class Moves(BaseMoves):
 class Treasures:
     def __init__(self):
         treasure_tags = [
-            "rusted_knife",        #錆びたナイフ
-            "broken_wand",         #折れかけの杖
-            "dirty_cloth",         #汚れた布
+            #"rusted_knife",        #錆びたナイフ
+            #"broken_wand",         #折れかけの杖
+            #"dirty_cloth",         #汚れた布
             #"light_stone",         #軽い石
             #"bracelet_of_chains",  #連鎖の輪
+            "old_encyclopedia"      #古びた図鑑
             ]
         self.init_inst(treasure_tags)
 

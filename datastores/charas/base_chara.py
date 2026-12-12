@@ -15,10 +15,14 @@ class BaseChara:
         self.is_dead = False			#死亡フラグ
         
     #被ダメージ
-    def damage(self,value):
+    def damage(self,value,endure=False):
         self.stats.hp = max(self.stats.hp - value,0)
         if self.stats.hp == 0:
-            self.is_dead = True
+            #endure:TrueでHP1残し
+            if endure:
+                self.stats.hp = 1
+            else:
+                self.is_dead = True
     
     #体力回復
     def recover_hp(self,value):
@@ -129,6 +133,10 @@ class BaseStatusEffects:
     #状態変化を付与
     def add_effect(self,effect):
         self.effects.append(effect)
+
+    #状態変化を解除
+    def remove_effect(self,effect):
+        self.effects.remove(effect)
         
     #特定の状態のレベルを上昇
     def level_up(self,effect_class,lv=1):

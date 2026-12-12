@@ -5,6 +5,7 @@ class BaseStatusEffect:
         self.level = level
         self.source = None
         self.info = []
+        self.bc = None    #戦闘クラス
         self.set_modifier()
              
     #能力変化登録
@@ -18,6 +19,10 @@ class BaseStatusEffect:
     #発生元を登録
     def set_source(self,source):
         self.source = source
+
+    #--戦闘クラス登録--#
+    def set_battle_class(self,battle_clase):
+        self.bc = battle_clase
         
     #ターン経過
     def reduce_turn(self):

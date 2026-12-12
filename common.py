@@ -1,6 +1,7 @@
 import unicodedata
 import random
 import json
+from pathlib import Path
 
 #--文字数取得(全角は2文字扱い)--#
 def text_width(text):
@@ -92,7 +93,10 @@ def pickup(items):
             
 #--JSON読み込み--#
 def load_json(file_path):
-    with open(f"{file_path}", 'r', encoding='utf-8') as f:
+    BASE_DIR = Path(__file__).resolve().parent
+    DATASTORES_DIR = BASE_DIR / "datastores"
+
+    with open(DATASTORES_DIR / file_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
         

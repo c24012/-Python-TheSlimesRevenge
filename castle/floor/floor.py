@@ -21,11 +21,17 @@ class Floor:
        self.choice_enemy()
        #行動選択へ
        self.select_action()
+
+    def get_result(self):
+        return self.is_defeated_king
        
     #次のフロアへ
     def next_floor(self):
         self.floor[0] += 1
-        self.start()
+        if self.floor[0] == 11:
+            self.exit_castle(is_defeated_king=True)
+        else:
+            self.start()
         
     #魔王城から脱出
     def exit_castle(self,is_defeated_king):
@@ -33,7 +39,7 @@ class Floor:
 
     #モンスターを抽選
     def choice_enemy(self):
-        enemys_data = load_json(f"datastores/loot_tables/floors/floor_{self.floor[0]}.json")["enemys"]
+        enemys_data = load_json(f"loot_tables/floors/floor_{self.floor[0]}.json")["enemys"]
         enemy_tag = pickup(enemys_data)
         self.enemy = CStore().inst(enemy_tag)
         
@@ -42,8 +48,12 @@ class Floor:
         
     #--行動選択--#
     def select_action(self):
+
+        #古びた図鑑を所持時,敵の名前を表示
+        enemy_name = self.enemy.name if self.player.treasures.has_treasure(tag="old_encyclopedia") else None
+
         #UI表示
-        result = enter(self.ui.select_action,max_num=6,is_back=True)
+        result = enter(self.ui.select_action,max_num=6,args=[enemy_name],is_back=True)
         
         # <0:リタイア> リタイア確認へ
         if result == 0 or result is None:
@@ -77,26 +87,29 @@ class Floor:
         
     #--モンスターとの戦闘--#
     def battle(self):
-        is_win = Battle(self.player,self.enemy).get_result()
-        if is_win:
-            self.bleak_room()
-        else:
+        is_dead = Battle(self.player,self.enemy).get_result()
+        if is_dead:
             self.exit_castle(is_defeated_king=False)
+        else:
+            self.rest_area()
 
     #--お宝採集--#
     def treasure_hunt(self):
         TreasureHunt(self.player,self.floor[0])
-        self.bleak_room()
+        self.rest_area()
 
     #--探索--#
     def explore(self):
-        Explore(self.player,self.floor[0])
-        self.bleak_room()
+        is_dead = Explore(self.player,self.floor[0]).get_result()
+        if is_dead:
+            self.exit_castle(is_defeated_king=False)
+        else:
+            self.rest_area()
             
     #--休憩部屋--#
-    def bleak_room(self):
+    def rest_area(self):
         #休憩してHP(1/3)とTP(全回復)を回復
-        hp_amount = self.player.stats.max_hp // 3
+        hp_amount = self.player.stats.max_hp // 5
         st_amount = self.player.stats.max_st
         self.player.recover_hp(hp_amount)
         self.player.recover_st(st_amount)
@@ -150,7 +163,7 @@ class Floor:
         #UI表示
         result = enter(self.ui.move_info, max_num=effect_cocunt, args=[_move] ,is_next=True)
         # 数値
-        if isinstance(result,int):
+        if isinstance(result,int) and result != 0:
             # 1∼2:付与する状態の詳細確認へ
             if 1 <= result <= 2:
                 effect = _move.effects[result-1]
@@ -179,7 +192,7 @@ class Floor:
         
     #--お宝確認--# 
     def treasure_list(self,page):
-        
+        print("確認")
         #このページの技の数
         move_count = len(self.player.treasures.treasures) - (page * 9)
         #次のページがあるか確認
@@ -209,6 +222,7 @@ class Floor:
                 
     #--お宝詳細--#
     def treasure_info(self,page,num):
+        print("詳細")
         #技データを取得
         treasure = self.player.treasures.treasures[page*9 + num - 1]
         #付与する状態の数を取得
@@ -217,7 +231,7 @@ class Floor:
         #UI表示
         result = enter(self.ui.treasure_info, max_num=effect_cocunt, args=[treasure] ,is_next=True)
         # 数値
-        if isinstance(result,int):
+        if isinstance(result,int) and result != 0:
             # 1∼2:付与する状態の詳細確認へ
             if 1 <= result <= 2:
                 effect = treasure.effects[result-1]

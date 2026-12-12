@@ -22,6 +22,8 @@ class BaseTreasure:
     #--戦闘クラス登録--#
     def set_battle_class(self,battle_clase):
         self.battle_class = battle_clase
+
+    #-- ↓ イベント起動用関数 ↓--#
         
     #--戦闘開始イベント--#
     def on_start_battle(self):
@@ -31,8 +33,8 @@ class BaseTreasure:
 
 #お宝が持つ状態付与のデータ
 class StatusEffectForTreasure:
-    def __init__(self,name,target,acc=100,turn=None,level=None):
-        self.effect = SEStore().get_class(name)
+    def __init__(self,tag,target,acc=100,turn=None,level=None):
+        self.effect = SEStore().get_class(tag)
         self.target = target
         self.acc = acc
         self.turn = turn

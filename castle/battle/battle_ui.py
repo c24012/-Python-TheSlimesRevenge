@@ -11,9 +11,8 @@ class BattleUI:
     #--遭遇--#
     def encount(self,message, redo=False):
         texts = []
-        print(self.enemy.name)
         texts.append([2,text.center(f"{self.enemy.name}が現れた！")])
-        if text is not None:
+        if message is not None:
             texts.append([5,text.center(message)])
         else:
             texts.append([5,text.center(self.enemy.encount_ms)])

@@ -40,9 +40,12 @@ class FloorUI:
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
     
     #--行動選択--#
-    def select_action(self,redo=False):
+    def select_action(self,enemy_name,redo=False):
         texts = []
-        texts.append([1,text.text("なにをする？",head=1)])
+        if enemy_name is None:
+            texts.append([1,text.text("なにをする？",head=1)])
+        else:
+            texts.append([1,text.text(f"なにをする？(戦闘:{enemy_name})",head=1)])
         texts.append([3,text.horiz(["1: 戦闘","2: お宝採集","3: 探索"],head=3)])
         texts.append([5,text.horiz(["4: 技確認","5: 能力確認","6: お宝確認"],head=3)])
         texts.append([7,text.text("(0:リタイア)",head=1)])

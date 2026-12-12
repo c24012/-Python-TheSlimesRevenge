@@ -5,15 +5,16 @@ from .move_processor import MoveProcessor
 class Battle:
     def __init__(self,player,enemy,encount_text=None):
         self.ui = BattleUI(player,enemy)
-        self.mp = MoveProcessor(player,enemy,self.ui)
+        self.mp = MoveProcessor(player,enemy,self.ui,self)
         self.player = player
         self.enemy = enemy
         self.encount_text = encount_text
         self.battle_turn = 0
-        self.is_win = self.start()
+        self.is_dead = None
+        self.start()
     
     def get_result(self):
-        return self.is_win
+        return self.is_dead
     
     def start(self):
         #遭遇
@@ -38,19 +39,17 @@ class Battle:
             self.player_turn()
             
             #死亡確認
-            result = self.is_dead_check()
-            if result is not None:
+            if self.is_dead_check() is not None:
                 self.finish_battle()
-                return result
+                return
             
             #敵の行動
             self.enemy_turn()
             
             #死亡確認
-            result = self.is_dead_check()
-            if result is not None:
+            if self.is_dead_check() is not None:
                 self.finish_battle()
-                return result
+                return
             
             #状態チェック
             self.status_effects_check(start=False)
@@ -91,15 +90,14 @@ class Battle:
             turn -= 1
 
             #死亡確認
-            result = self.is_dead_check()
-            if result is not None:
-                break
+            if self.is_dead_check() is not None:
+                return
 
             #連撃状態が付与されているかつ、物理攻撃時、確率で再度行動できる
             if self.player.status_effects.has_effect(effect_name="連撃"):
                 if self.player.moves.before_move is not None and self.player.moves.before_move.category == "physical":
                     effect = self.player.status_effects.get_effect(effect_name="連撃")
-                    if prob(90*effect.get_level()):  # [10%×Lv]の確率で再度行動
+                    if prob(10*effect.get_level()):  # [10%×Lv]の確率で再度行動
                         enter(self.ui.free,args=[[f"{self.player.name}の連撃の効果が発動した！"]])
                         turn += 1
 
@@ -181,11 +179,9 @@ class Battle:
     #--死亡チェック--#
     def is_dead_check(self):
         if self.player.is_dead:
-            
-            return False
-        elif self.enemy.is_dead:
-            enter(self.ui.battle_end,args=[f"{self.enemy.name}を倒した！"])
             return True
+        elif self.enemy.is_dead:
+            return False
         else:
             return None
         
@@ -223,7 +219,8 @@ class Battle:
 
     #--戦闘終了後処理--#
     def finish_battle(self):
-        if self.player.is_dead:
+        self.is_dead = self.is_dead_check()
+        if self.is_dead:
             enter(self.ui.battle_end,args=[f"{self.player.name}は死んでしまった.."])
         else:
             enter(self.ui.battle_end,args=[f"{self.enemy.name}を倒した！"])
@@ -306,7 +303,7 @@ class Battle:
         #UI表示
         result = enter(self.ui.move_info, max_num=effect_cocunt, args=[_move] ,is_next=True)
         # 数値
-        if isinstance(result,int):
+        if isinstance(result,int) and result != 0:
             # 1∼2:付与する状態の詳細確認へ
             if 1 <= result <= 2:
                 effect = _move.effects[result-1]
@@ -437,6 +434,9 @@ class Battle:
             if 1 <= result <= 2:
                 effect = treasure.effects[result-1]
                 self.status_effect_info_from_treasure(effect,page,num)
+            else:
+                #お宝確認にもどる
+                self.treasure_list(page)
         else:
             #お宝確認にもどる
             self.treasure_list(page)

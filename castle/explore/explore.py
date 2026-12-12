@@ -14,15 +14,18 @@ class Explore:
         self.i = 0
         self.data = self.choices_event()
         self.ui = ExploreUI(player,floor)
-        self.is_win = False
+        self.is_dead = False
         self.is_cancel = False
         self.start()
 
+    def get_result(self):
+        return self.is_dead
+
     #--イベントの抽選--#
     def choices_event(self):
-        event_tags = load_json(f"datastores/loot_tables/floors/floor_{self.floor}.json")["events"]
+        event_tags = load_json(f"loot_tables/floors/floor_{self.floor}.json")["events"]
         event_tag = pickup(event_tags)
-        event_data = load_json(f"datastores/events/{event_tag}.json")
+        event_data = load_json(f"events/{event_tag}.json")
         return event_data
 
     #--探索開始--#
@@ -38,31 +41,40 @@ class Explore:
     def event(self,event_tag):
          #--イベントの種類ごとに繰り返し処理--#
         for type,contents in self.data[event_tag].items():
+            #プレイヤーが死んだ場合ループを抜ける
+            if self.is_dead:
+                return
             #キャンセルが入った場合はループを抜ける
             if self.is_cancel:
                 break
             #text:テキスト表示
-            if type == "text":
+            if "text" in type:
                 self.texts(contents)
             #choices:選択肢
-            elif type == "choices":
+            elif "choices" in type:
                 self.choices(contents)
                 return
             #get_treasure:お宝入手
-            elif type == "get_treasure":
+            elif "get_treasure" in type:
                 self.get_treasure(contents)
             #miss_treasure:お宝を削除
-            elif type == "remove_treasure":
+            elif "remove_treasure" in type:
                 self.remove_treasure(contents)
             #add_move:技を覚える
-            elif type == "get_move":
+            elif "get_move" in type:
                 self.get_move(contents)
             #forget_move:技を削除
-            elif type == "remove_move":
+            elif "remove_move" in type:
                 self.remove_move(contents)
             #battle:戦闘
-            elif type == "battle":
+            elif "battle" in type:
                 self.battle(contents)
+            #recover:回復
+            elif "recover" in type:
+                self.recover(contents)
+            #damage:ダメージ
+            elif "damage" in type:
+                self.damage(contents)
         #キャンセル
         if self.is_cancel:
             self.next_page()
@@ -109,8 +121,9 @@ class Explore:
         #抽選
         if prob(100 - contents["prob"]):
             #お宝が見つからなかった場合の表示
-            self.texts([contents["miss_text"]])
-            return
+            if "miss_text" in contents:
+                self.texts([contents["miss_text"]])
+                return
         #お宝を生成
         treasure = TStore().inst(contents["tag"])
 
@@ -217,8 +230,24 @@ class Explore:
             enemy.status_effects.add_effect(effect)
             
         #戦闘を開始
-        self.is_win = Battle(self.player,enemy,contents["encount_text"]).get_result()
+        self.is_dead = Battle(self.player,enemy,contents["encount_text"]).get_result()
 
+    #HP回復
+    def recover(self,contents):
+        if "rate" in contents:
+            amount = int(self.player.stats.max_hp * (contents["rate"] / 100))
+        elif "value" in contents:
+            amount = contents["value"]
+        self.player.recover_hp(amount)
+        #UI表示
+        self.texts([f"{self.player.name}のHPは{amount}回復した"])
+
+    #ダメージ
+    def damage(self,contents):
+        self.player.damage(contents["value"])
+        #UI表示
+        self.texts([f"{self.player.name}は{contents["value"]}のダメージ"])
+        self.is_dead = self.player.is_dead
 
     #--技リストから選択--#
     def select_move(self):

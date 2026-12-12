@@ -1,15 +1,21 @@
-from .treasures.floor_1 import RustedKnife,BrokenWand,DirtyCloth,LightStone,BraceletOfChains,OldEncyclopedia
+from .treasures.floor_1 import RustedKnife,BrokenWand,DirtyCloth,LightStone,BraceletOfChains,OldEncyclopedia,RoughHewnClub,EmergencyRation,FlameCharm,AmbushOrb
 
 class TreasuresDataStore:
     def __init__(self):
         self.treasures_data = {
-            #1階
+            #--1階--#
+            #採集
             "rusted_knife":RustedKnife,                 #錆びたナイフ
             "broken_wand":BrokenWand,                   #折れかけの杖
             "dirty_cloth":DirtyCloth,                   #汚れた布
             "light_stone":LightStone,                   #軽い石
             "bracelet_of_chains":BraceletOfChains,      #連鎖の輪
             "old_encyclopedia":OldEncyclopedia,         #古びた図鑑
+            #探索
+            "rough_hewn_club":RoughHewnClub,            #荒削りのこん棒
+            "emergency_ration":EmergencyRation,         #非常食
+            "flame_charm":FlameCharm,                   #炎のチャーム
+            "ambush_orb":AmbushOrb,                     #闇討ちの呪玉
 
             #2階
 

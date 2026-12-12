@@ -1,7 +1,7 @@
 from .status_effects.test import PowerCharge
 from .status_effects.slime import Hardening
 from .status_effects.goblin import Blindness,Enraged
-from .status_effects.treasures import ConsecutiveAttacks
+from .status_effects.treasures import ConsecutiveAttacks,SneakABite,FlameFist
 
 class StatusEffectDataStore:
     def __init__(self):
@@ -17,8 +17,9 @@ class StatusEffectDataStore:
             "enraged":Enraged,                  #怒り
 
             #お宝
-            "consecutive_attacks":ConsecutiveAttacks,    #連撃
-        
+            "consecutive_attacks":ConsecutiveAttacks,       #連撃
+            "sneak_a_bite":SneakABite,                      #つまみ食い
+            "flame_fist":FlameFist                          #炎の拳
         }
 
     #-指定状態を生成-#
