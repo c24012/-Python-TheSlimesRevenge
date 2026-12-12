@@ -70,6 +70,9 @@ class TreasureHunt:
             if 1 <= result <= 2:
                 effect = treasure.effects[result-1]
                 self.status_effect_info_from_treasure(effect,treasure)
+            else:
+                #お宝確認にもどる
+                self.select_treasure()
         else:
             #お宝確認にもどる
             self.select_treasure()

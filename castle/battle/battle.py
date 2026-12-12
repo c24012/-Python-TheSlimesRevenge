@@ -1,15 +1,17 @@
 from common import enter,prob
 from .battle_ui import BattleUI
 from .move_processor import MoveProcessor
+from .status_effect_processor import StatusEffectProcessor
 
 class Battle:
     def __init__(self,player,enemy,encount_text=None):
         self.ui = BattleUI(player,enemy)
         self.mp = MoveProcessor(player,enemy,self.ui,self)
+        self.sep = StatusEffectProcessor(player,enemy,self.ui,self)
         self.player = player
         self.enemy = enemy
         self.encount_text = encount_text
-        self.battle_turn = 0
+        self.battle_turn = [0]
         self.is_dead = None
         self.start()
     
@@ -22,18 +24,19 @@ class Battle:
 
         #所持中のお宝にバトルクラスを登録
         self.player.treasures.set_battle_class(self)
-        #戦闘開始イベント呼び出し
-        self.player.treasures.on_start_battle()
+        #お宝の戦闘開始イベント発火
+        self.player.treasures.event_trigger("on_start_battle")
+        self.sep.view_ui()
         
         #戦闘ターン数初期化
-        self.battle_turn = 0
+        self.battle_turn[0] = 0
         
         while True:
             #戦闘ターンカウント
-            self.battle_turn += 1
+            self.battle_turn[0] += 1
             
             #状態チェック
-            self.status_effects_check(start=True)
+            self.status_effects_check()
             
             #プレイヤーの行動
             self.player_turn()
@@ -52,7 +55,7 @@ class Battle:
                 return
             
             #状態チェック
-            self.status_effects_check(start=False)
+            self.status_effects_check()
             
             #お互いのSTを回復する
             self.player.recover_st(1)
@@ -66,7 +69,7 @@ class Battle:
     #--プレイヤーの行動--#
     def player_turn(self):
         #プレイヤーターン開始ui
-        enter(self.ui.turn_start,args=[True,self.battle_turn])
+        enter(self.ui.turn_start,args=[True,self.battle_turn[0]])
         #状態変化の残りターン消費(発生元:プレイヤー)
         remove_se = self.player.status_effects.turn_check(source="s")
         if len(remove_se) > 0:
@@ -75,9 +78,9 @@ class Battle:
                 for effect in remove_se[i:i+3]:
                     messages.append(f"{self.player.name}の{effect.name}の効果が消えた")
                 enter(self.ui.free,args=[messages])
-        #行動開始イベント発火
-        for effect in self.player.status_effects.effects:
-            effect.on_action_start()
+        #行動開始イベント発火&UI表示
+        self.player.status_effects.event_trigger("on_action_start")
+        self.sep.view_ui()
         #お宝による能力値増減の更新
         self.player.calculate_treasures_stats()
         #状態変化による能力変化の更新
@@ -93,17 +96,14 @@ class Battle:
             if self.is_dead_check() is not None:
                 return
 
-            #連撃状態が付与されているかつ、物理攻撃時、確率で再度行動できる
-            if self.player.status_effects.has_effect(effect_name="連撃"):
-                if self.player.moves.before_move is not None and self.player.moves.before_move.category == "physical":
-                    effect = self.player.status_effects.get_effect(effect_name="連撃")
-                    if prob(10*effect.get_level()):  # [10%×Lv]の確率で再度行動
-                        enter(self.ui.free,args=[[f"{self.player.name}の連撃の効果が発動した！"]])
-                        turn += 1
+            #連撃発動
+            if self.player.status_effects.activate_effect("consecutive_attacks"):
+                enter(self.ui.free,args=[[f"{self.player.name}の連撃の効果が発動した！"]])
+                turn += 1
 
         #行動終了イベント発火
-        for effect in self.player.status_effects.effects:
-            effect.on_action_end()
+        self.player.status_effects.event_trigger("on_action_end")
+        self.sep.view_ui()
         #状態変化の残りターン消費(発生元:敵)
         remove_se = self.player.status_effects.turn_check(source="o")
         if len(remove_se) > 0:
@@ -120,10 +120,10 @@ class Battle:
     #--敵の行動--#
     def enemy_turn(self):
         #敵ターン開始ui
-        enter(self.ui.turn_start,args=[False,self.battle_turn])
+        enter(self.ui.turn_start,args=[False,self.battle_turn[0]])
         #行動開始イベント発火
-        for effect in self.enemy.status_effects.effects:
-            effect.on_action_start()
+        self.enemy.status_effects.event_trigger("on_action_start")
+        self.sep.view_ui()
         #状態変化による能力変化の更新
         self.enemy.calculate_modifier()
         #状態変化の残りターン消費(発生元:敵)
@@ -145,8 +145,8 @@ class Battle:
             self.mp.use_a_move(move,is_player=False)
             turn -= 1
         #行動終了イベント発火
-        for effect in self.enemy.status_effects.effects:
-            effect.on_action_end()
+        self.enemy.status_effects.event_trigger("on_action_end")
+        self.sep.view_ui()
         #状態変化の残りターン消費(発生元:プレイヤー)
         remove_se = self.enemy.status_effects.turn_check(source="o")
         if len(remove_se) > 0:
@@ -159,19 +159,7 @@ class Battle:
         self.enemy.calculate_modifier()
     
     #--状態チェック--#
-    def status_effects_check(self,start):
-        if start:
-            #ターン開始イベント発火
-            for effect in self.player.status_effects.effects:
-                effect.on_turn_start()
-            for effect in self.enemy.status_effects.effects:
-                effect.on_turn_start()
-        else:
-            #ターン終了イベント発火
-            for effect in self.player.status_effects.effects:
-                effect.on_turn_end()
-            for effect in self.enemy.status_effects.effects:
-                effect.on_turn_end()
+    def status_effects_check(self):
         #状態変化による能力変化の更新
         self.player.calculate_modifier()
         self.enemy.calculate_modifier()
@@ -219,6 +207,8 @@ class Battle:
 
     #--戦闘終了後処理--#
     def finish_battle(self):
+        #プレイヤーの状態変化を初期化
+        self.player.status_effects.reset()
         self.is_dead = self.is_dead_check()
         if self.is_dead:
             enter(self.ui.battle_end,args=[f"{self.player.name}は死んでしまった.."])

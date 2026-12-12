@@ -1,5 +1,4 @@
-from .base_chara import BaseChara,BaseStats,BaseModifiers,BaseStatusEffects,BaseMoves
-from datastores.treasures_datastore import TreasuresDataStore as TStore
+from .base_chara import BaseChara,BaseStats,BaseModifiers,BaseStatusEffects,BaseMoves,BaseTreasures
 
 #--キャラクラス--#
 class Slime(BaseChara):
@@ -54,68 +53,16 @@ class Moves(BaseMoves):
             "guard",        #防御
             "rest"          #休憩
             ])
-        
+
 #--お宝--#
-class Treasures:
+class Treasures(BaseTreasures):
     def __init__(self):
-        treasure_tags = [
-            #"rusted_knife",        #錆びたナイフ
-            #"broken_wand",         #折れかけの杖
-            #"dirty_cloth",         #汚れた布
-            #"light_stone",         #軽い石
-            #"bracelet_of_chains",  #連鎖の輪
-            "old_encyclopedia"      #古びた図鑑
-            ]
-        self.init_inst(treasure_tags)
-
-    def init_inst(self, treasure_tags):
-        store = TStore()
-        self.treasures = []
-        for tag in treasure_tags:
-            self.treasures.append(store.inst(tag))
+        super().__init__([
+            "flame_charm",
+            "emergency_ration",
+            "bracelet_of_chains"
+            ])
         
-    def add_treasure(self,treasure):
-        self.treasures.append(treasure)
-        
-    def remove_treasure(self,treasure):
-        _treasure = next((x for x in self.treasures if isinstance(x,type(treasure))),None)
-        if _treasure is None:
-            raise ValueError(f"お宝:{_treasure.name} はお宝リストに存在しません")
-        self.treasures.remove(_treasure)
-        
-    def has_treasure(self,tag=None,treasure=None,name=None):
-        treasure_class = None
-        if tag is not None:
-            treasure_class = TStore().get_class(tag)
-        elif treasure is not None:
-            treasure_class = type(treasure)
-        elif name is not None:
-            _sumple = next((x for x in self.treasures if x.name == name),None)
-            return _sumple is not None
-        _treasure = next((x for x in self.treasures if isinstance(x,treasure_class)),None)
-        return _treasure is not None
-        
-    def get_len(self):
-        return len(self.treasures)
 
-    def get_all_stats(self):
-        params = ["max_hp","max_st","at","df","mg","md","sp"]
-        values = [0,0,0,0,0,0,0]
-        for trs in self.treasures:
-            if trs.stats is None:
-                continue
-            _stats = trs.stats.get_all()
-            for i in range(len(values)):
-                values[i] += _stats[i]
-        result = dict(zip(params,values))
-        return result
-
-    def set_battle_class(self,battle_class):
-        for i in range(self.get_len()):
-            self.treasures[i].set_battle_class(battle_class)
-
-    def on_start_battle(self):
-        for i in range(self.get_len()):
-            self.treasures[i].on_start_battle()
 
 

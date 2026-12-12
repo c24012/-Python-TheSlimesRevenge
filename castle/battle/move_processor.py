@@ -10,11 +10,20 @@ class MoveProcessor:
         self.ui = ui
         self.battle_class = battle_class
         self.message = []
+
+    #uiを表示
+    def view_ui(self):
+        enter(self.ui.free,args=[self.message])
+
+    #messageを初期化
+    def reset_massage(self):
+        self.message.clear()
         
     #技を使用
     def use_a_move(self,move,is_player):
-        
-        self.message.clear()
+
+        #messageの初期化
+        self.reset_massage()
         
         self.player.calculate_stats()
         self.enemy.calculate_stats()
@@ -57,9 +66,14 @@ class MoveProcessor:
                 #スタミナ回復
                 if move.rec_st is not None:
                     self.recovey_st(move.rec_st[0],move.rec_st[1])
-                
-        #uiを表示
-        enter(self.ui.free,args=[self.message])
+
+                #技命中イベント発火
+                _target.status_effects.event_trigger("on_be_attacked")
+                self.user.status_effects.event_trigger("on_attack")
+
+        #UI表示
+        self.view_ui()
+        self.battle_class.sep.view_ui()
         
     #物理技
     def physical_move(self):
@@ -81,17 +95,12 @@ class MoveProcessor:
             return False
         
         #硬化状態 ダメージ減衰
-        if self.user.status_effects.has_effect(effect_name="硬化"):
+        if self.target.status_effects.has_effect(effect_name="硬化"):
             if damage >= 0:
                 damage = max(int(damage * 0.3), 1)
-        
-        #技が命中
-        if damage <= 0:
-            damage_text = f"{self.target.name}はダメージを受けていない"
-        else:
-            damage_text = f"{self.target.name}は{damage}のダメージ"
-            self.target.damage(damage)
-        self.message.append(damage_text)
+
+        #技命中
+        self.damage(damage)
             
         return True
     
@@ -100,17 +109,13 @@ class MoveProcessor:
         damage = self.calculate_damage(self.user.final_stats.mg,self.target.final_stats.md)
         
         #硬化状態 ダメージ減衰
-        if self.user.status_effects.has_effect(effect_name="硬化"):
+        if self.target.status_effects.has_effect(effect_name="硬化"):
             if damage >= 0:
                 damage = max(int(damage * 0.3), 1)
+
+        #技命中
+        self.damage(damage)
         
-        #技が命中
-        if damage <= 0:
-            damage_text = f"{self.target.name}はダメージを受けていない"
-        else:
-            damage_text = f"{self.target.name}は{damage}のダメージ"
-            self.target.damage(damage)
-        self.message.append(damage_text)
         return True
     
     #特殊技
@@ -127,14 +132,19 @@ class MoveProcessor:
         raito = (at + low) / (at + df + high) 					#防御に対しての攻撃の比率
         damage = baseDamage * raito + diff 						#火力指数*比率+差
         return int(damage)
+
+    #ダメージ
+    def damage(self,damage):
+        #技が命中
+        if damage <= 0:
+            damage_text = f"{self.target.name}はダメージを受けていない"
+        else:
+            damage_text = f"{self.target.name}は{damage}のダメージ"
+            self.target.damage(damage)
+        self.message.append(damage_text)
         
     #状態変化を付与
-    def give_effects(self,effect_data,is_player=None):
-        #外部からUserとTargetを指定する場合
-        if is_player is not None:
-            self.user = self.player if is_player else self.enemy
-            self.target = self.enemy if is_player else self.player
-            self.message.clear()
+    def give_effects(self,effect_data):
         
         targets = []
         if effect_data.target == 's':
@@ -149,19 +159,20 @@ class MoveProcessor:
             if prob(100 - effect_data.acc):
                 continue
             
-            #生成して発生元を登録
+            #生成して付与対象と発生元を登録
             _effect = effect_data.instance_effect()
+            master = _target
             source = "s" if _target == self.user else "o"
-            _effect.set_source(source)
+            _effect.set_master_and_source(master,source)
             #バトルクラスを登録
             _effect.set_battle_class(self.battle_class)
-             
+            
             #すでに付与されている場合
             if _target.status_effects.has_effect(effect_data.effect):
                 #レベルの要素を持つ場合
                 if _effect.level is not None:
                     #レベルが最大ではない時は強化
-                    if _target.status_effects.get_effect(effect_data.effect).level < 3:
+                    if _target.status_effects.get_effect(effect_data.effect).level < 5:
                         self.message.append(f"{_target.name}の{_effect.name}状態が強化された")
                         _target.status_effects.level_up(effect_data.effect,_effect.level)
                     #レベル最大時は何も起こらない
@@ -177,19 +188,9 @@ class MoveProcessor:
             else:
                 self.message.append(f"{_target.name}は{_effect.name}状態になった")
                 _target.status_effects.add_effect(_effect)
-
-        if is_player is not None:
-            #UIを表示
-            enter(self.ui.free,args=[self.message])
     
     #HP回復
-    def recovey_hp(self,value,target,is_player=None):
-        #外部からUserとTargetを指定する場合
-        if is_player is not None:
-            self.user = self.player if is_player else self.enemy
-            self.target = self.enemy if is_player else self.player
-            self.message.clear()
-
+    def recovey_hp(self,value,target):
         targets = []
         if target == 's':
             targets = [self.user]
@@ -202,18 +203,9 @@ class MoveProcessor:
             #HP回復
             self.message.append(f"{_target.name}のHPは{value}回復した")
             _target.recover_hp(value)
-
-        if is_player is not None:
-            #UIを表示
-            enter(self.ui.free,args=[self.message])
     
     #ST回復
-    def recovey_st(self,value,target,is_player=None):
-        #外部からUserとTargetを指定する場合
-        if is_player is not None:
-            self.user = self.player if is_player else self.enemy
-            self.target = self.enemy if is_player else self.player
-
+    def recovey_st(self,value,target):
         targets = []
         if target == 's':
             targets = [self.user]
@@ -226,7 +218,4 @@ class MoveProcessor:
             #ST回復
             self.message.append(f"{_target.name}のSTは{value}回復した")
             _target.recover_st(value)
-    
-    
-    
     

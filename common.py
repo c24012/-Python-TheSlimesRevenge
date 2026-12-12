@@ -11,20 +11,36 @@ def text_width(text):
     return count
 
 #--文字を指定文字数で改行--#
-def split_text(text, max_length,indent=0):
+def split_text(text,max_length=46,indent=0):
     current_length = 0
     texts = []
     line = ""
+    group = ""
+    group_length = 0
     for char in text:
+        _char = char
         char_length = 2 if unicodedata.east_asian_width(char) in 'FWA' else 1
+        #"["が出てきたら次の"]"までを一つのグループにする
+        if _char == "[" or group != "":
+            group += _char
+            group_length += char_length
+            if _char == "]":
+                _char = group
+                group = ""
+                char_length = group_length
+                group_length = 0
+            else:
+                continue
+
         if current_length + char_length > max_length - (indent if len(texts) > 0 else 0):
             if indent > 0 and len(texts) > 0:
                 line = " " * indent + line
             texts.append(line)
-            line = char
+            line = _char
             current_length = char_length
-        line += char
-        current_length += char_length
+        else:
+            line += _char
+            current_length += char_length
     if indent > 0 and len(texts) > 0:
         line = " " * indent + line
     texts.append(line)  # 最後の行を追加
@@ -95,7 +111,6 @@ def pickup(items):
 def load_json(file_path):
     BASE_DIR = Path(__file__).resolve().parent
     DATASTORES_DIR = BASE_DIR / "datastores"
-
     with open(DATASTORES_DIR / file_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 

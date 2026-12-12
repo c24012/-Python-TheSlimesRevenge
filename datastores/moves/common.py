@@ -1,5 +1,4 @@
-from .base_move import BaseMove
-from .base_move import StatusEffectForMove as SEFM
+from .base_move import BaseMove,SED
 
 #--攻撃--#
 class Attack(BaseMove):

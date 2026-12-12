@@ -1,5 +1,4 @@
-from .base_move import BaseMove
-from .base_move import StatusEffectForMove as SEFM
+from .base_move import BaseMove,SED
 
 #--飛びかかる--#
 class Pounce(BaseMove):
@@ -24,7 +23,7 @@ class SandAttack(BaseMove):
             acc = 100,
             st = 2,
             target = 'o',
-            effects = [SEFM(name="blindness",target='o',acc=70,turn=3)]
+            effects = [SED(tag="blindness",target='o',acc=70,turn=3)]
             )
         self.set_info("確率70%で相手に 盲目(3ターン) を付与する")
         
@@ -35,7 +34,7 @@ class Taunt(BaseMove):
             name = "挑発",
             category = "special",
             st = 2,
-            effects = [SEFM(name="enraged",target='o',turn=3)]
+            effects = [SED(tag="enraged",target='o',turn=3)]
             )
         self.set_info("相手に 怒り(3ターン) を付与する")
         

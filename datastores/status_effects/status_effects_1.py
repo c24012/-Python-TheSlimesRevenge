@@ -1,0 +1,103 @@
+from .base_status_effect import BaseStatusEffect
+from .status_effect_data import StatusEffectData as SED
+from common import prob
+
+#--硬化状態--#
+class Hardening(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "硬化",
+            turn = turn
+            )
+        self.set_info("受けるダメージを70%軽減")
+
+#--盲目状態--#
+class Blindness(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "盲目",
+            turn = turn
+            )
+        self.set_info("技の命中が30%低下")
+       
+#--怒り状態--#
+class Enraged(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "怒り",
+            turn = turn
+            )
+        self.set_modifier(at=1,df=-1,md=-1)
+        self.set_info("攻撃+1,防御-1,魔防-1")
+
+#--ためる--#
+class PowerCharge(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "ためる",
+            level = level
+            )
+        self.set_info("攻撃+[1×Lv]","物理技を使用すると効果を失う")
+
+#連撃状態
+class ConsecutiveAttacks(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "連撃",
+            level = level
+            )
+        self.set_info("物理技使用後、[10xLv]%の確率でもう一度行動できる。")
+    #効果処理
+    def process_effect(self):
+        #連撃状態が発動するかチェック
+        if self.master.moves.before_move is not None and self.master.moves.before_move.category == "physical":
+            return prob(10 * self.level)  # [10%×Lv]の確率で再度行動
+
+#つまみ食い
+class SneakABite(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "つまみ食い",
+            level = level
+        )
+        self.set_info("行動開始時、HPが1/4以下の時にHPを[10xLv]%回復し、この状態を解除する。")
+    #自分のターン開始時
+    def on_action_start(self):
+        #HPが1/4以下の場合、回復
+        if self.master.stats.hp <= self.master.stats.max_hp // 4:
+            self.sep.add_message(f"{self.master.name}の{self.name}の効果")
+            self.sep.recovey_hp(int(self.master.stats.max_hp * 0.1 * self.level),target="s",master=self.master)
+            self.master.status_effects.remove_effect(self)
+
+#炎の拳
+class FlameFist(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "炎の拳",
+            level = level,
+            effect = [SED(tag="burn",target='o',acc=100,turn=2)]
+        )
+        self.set_info("技[攻撃]で敵にダメージを与えた際に[20xLv]%の確率で敵に[やけど(2ターン)]を付与。")
+    #攻撃時
+    def on_attack(self):
+        if self.master.moves.before_move.name == "攻撃":
+            if prob(20 * self.level):
+                self.sep.add_message(f"{self.master.name}の{self.name}の効果")
+                for _effect in self.effect:
+                    self.sep.give_effects(_effect,master=self.master)
+
+#やけど
+class Burn(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "やけど",
+            turn = turn
+        )
+        self.set_modifier(df=-1)
+        self.set_info("防御-1","行動終了時、最大HP4%分のダメージを受ける")
+    #自分のターン終了時
+    def on_action_end(self):
+        #HPを減少
+        self.sep.add_message(f"{self.master.name}の{self.name}の効果")
+        value = int(self.master.stats.max_hp * 0.04)
+        self.sep.damage(value,target='s',master=self.master)

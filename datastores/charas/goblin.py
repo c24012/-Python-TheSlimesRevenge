@@ -36,7 +36,10 @@ class Goblin(BaseChara):
         #ST不足の技は除外
         moves = self.exclude_move_list(moves)
         #ランダムに技を選択
-        return self.moves.get_move(choice(moves))
+        selected_move = self.moves.get_move(choice(moves))
+        #最後に使用した技として登録
+        self.moves.set_before_move(selected_move)
+        return selected_move
         
         
 #--ステータス--#
