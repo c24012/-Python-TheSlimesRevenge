@@ -119,11 +119,11 @@ class Explore:
     #--お宝取得--#
     def get_treasure(self,contents):
         #抽選
-        if prob(100 - contents["prob"]):
+        if prob(100-contents["prob"]):
             #お宝が見つからなかった場合の表示
             if "miss_text" in contents:
                 self.texts([contents["miss_text"]])
-                return
+            return
         #お宝を生成
         treasure = TStore().inst(contents["tag"])
 
@@ -226,7 +226,7 @@ class Explore:
             turn = effect_data["turn"] if "turn" in effect_data else None
             level = effect_data["level"] if "level" in effect_data else None
             effect = SEStore().inst(tag,turn,level)
-            effect.set_source(effect_data["source"])
+            effect.set_master_and_source(enemy,effect_data["source"])
             enemy.status_effects.add_effect(effect)
             
         #戦闘を開始
@@ -393,4 +393,4 @@ class Explore:
     #--ページ送り--#
     def next_page(self):
         self.ui_texts = self.ui_texts[6:16] + [""] * 6
-        self.i = sum([text != "" for text in self.ui_texts]) + 1
+        self.i = sum([text != "" for text in self.ui_texts])

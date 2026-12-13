@@ -13,17 +13,6 @@ class Slime(BaseChara):
         self.base_stats = Stats()
         self.treasures = Treasures()			#お宝
         
-    #装備品の能力値変化を計算
-    def calculate_treasures_stats(self):
-        result_stats = self.treasures.get_all_stats()
-        for key,value in result_stats.items():
-            self.stats.set_state(key,self.base_stats.get_state(key) + value)
-            
-    #装備品の能力値変化値を取得
-    def get_treasures_stats(self):
-        return self.treasures.get_all_stats()
-        
-        
 #--ステータス--#
 class Stats(BaseStats):
     def __init__(self):

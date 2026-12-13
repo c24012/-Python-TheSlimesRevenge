@@ -79,7 +79,20 @@ class TreasureHunt:
 
     #--お宝の付与状態詳細--#
     def status_effect_info_from_treasure(self,effect,treasure):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info_from_treasure,args=[effect])
-        #お宝詳細にもどる
-        self.treasure_info(treasure)
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_treasure(_effect.effects[result-1],treasure)
+            else:
+                #お宝詳細にもどる
+                self.treasure_info(treasure)
+        else:
+            #お宝詳細にもどる
+            self.treasure_info(treasure)

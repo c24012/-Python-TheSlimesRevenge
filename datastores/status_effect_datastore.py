@@ -1,23 +1,17 @@
-from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCharge,ConsecutiveAttacks,SneakABite,FlameFist,Burn
+from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCharge,ConsecutiveAttacks,SneakABite,FlameFist,Burn,Sleep
 
 class StatusEffectDataStore:
     def __init__(self):
         self.status_effects_data = {
-            #テスト
-            "power_charge":PowerCharge,         #チャージ
-            
-            #スライム
-            "hardening":Hardening,              #硬化
-        
-            #ゴブリン
-            "blindness":Blindness,              #盲目
-            "enraged":Enraged,                  #怒り
-
-            #お宝
+            "power_charge":PowerCharge,                 #チャージ
+            "hardening":Hardening,                      #硬化
+            "blindness":Blindness,                      #盲目
+            "enraged":Enraged,                          #怒り
             "consecutive_attacks":ConsecutiveAttacks,   #連撃
             "sneak_a_bite":SneakABite,                  #つまみ食い
             "flame_fist":FlameFist,                     #炎の拳
-            "burn":Burn                                 #やけど
+            "burn":Burn,                                #やけど
+            "sleep":Sleep
         }
 
     #-指定状態を生成-#

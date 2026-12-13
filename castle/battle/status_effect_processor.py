@@ -79,7 +79,7 @@ class StatusEffectProcessor:
             _effect.set_battle_class(self.battle_class)
             
             #すでに付与されている場合
-            if _target.status_effects.has_effect(effect_data.effect):
+            if _target.status_effects.has_effect(effect_class=effect_data.effect):
                 #レベルの要素を持つ場合
                 if _effect.level is not None:
                     #レベルが最大ではない時は強化
@@ -99,6 +99,12 @@ class StatusEffectProcessor:
             else:
                 self.message.append(f"{_target.name}は{_effect.name}状態になった")
                 _target.status_effects.add_effect(_effect)
+
+    #状態を解除
+    def remove_effect(self,effect,master):
+        self.set_master_and_target(master)
+        self.message.append(f"{self.master.name}の{effect.name}の効果が消えた")
+        self.master.status_effects.remove_effect(effect)
     
     #HP回復
     def recovey_hp(self,value,target,master):

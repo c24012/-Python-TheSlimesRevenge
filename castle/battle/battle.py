@@ -24,6 +24,9 @@ class Battle:
 
         #所持中のお宝にバトルクラスを登録
         self.player.treasures.set_battle_class(self)
+        #所持中の状態にバトルクラスを登録
+        self.player.status_effects.set_battle_class(self)
+        self.enemy.status_effects.set_battle_class(self)
         #お宝の戦闘開始イベント発火
         self.player.treasures.event_trigger("on_start_battle")
         self.sep.view_ui()
@@ -89,6 +92,11 @@ class Battle:
         #行動
         turn = 1
         while turn > 0:
+            #ねむり状態
+            if self.player.status_effects.has_effect("sleep"):
+                enter(self.ui.free,args=[[f"{self.player.name}はぐっすり眠っている.."]])
+                break
+
             self.select_action()
             turn -= 1
 
@@ -137,6 +145,12 @@ class Battle:
         #行動
         turn = 1
         while turn > 0:
+
+            #ねむり状態
+            if self.enemy.status_effects.has_effect("sleep"):
+                enter(self.ui.free,args=[[f"{self.enemy.name}はぐっすり眠っている.."]])
+                break
+
             #技を選択(行動AI)
             move = self.enemy.action(self.player)
             #発動する技分のスタミナを消費
@@ -144,6 +158,16 @@ class Battle:
             #選択した技を発動
             self.mp.use_a_move(move,is_player=False)
             turn -= 1
+
+            #死亡確認
+            if self.is_dead_check() is not None:
+                return
+
+            #連撃発動
+            if self.enemy.status_effects.activate_effect("consecutive_attacks"):
+                enter(self.ui.free,args=[[f"{self.enemy.name}の連撃の効果が発動した！"]])
+                turn += 1
+
         #行動終了イベント発火
         self.enemy.status_effects.event_trigger("on_action_end")
         self.sep.view_ui()
@@ -308,10 +332,23 @@ class Battle:
                 
     #--技の付与状態詳細--#
     def status_effect_info_from_move(self,effect,page,num,move=None,is_learn_move=False):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info_from_move,args=[effect])
-        #技詳細にもどる
-        self.move_info(page=page,num=num,move=move,is_learn_move=is_learn_move)
+        result = enter(self.ui.status_effect_info_from_move,max_num=effect_cocunt,args=[effect])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_move(_effect.effects[result-1],page,num,move,is_learn_move)
+            else:
+                #技詳細にもどる
+                self.move_info(page,num,move,is_learn_move)
+        else:
+            #技詳細にもどる
+            self.move_info(page,num,move,is_learn_move)
         
     #--誰の状態変化を確認するか選択--#
     def select_check_status_effect(self):
@@ -367,10 +404,27 @@ class Battle:
     
     #--状態詳細--#
     def status_effect_info(self,page,is_player,num):
+        if is_player:
+            _effect = self.player.status_effects.effects[page*5 + num - 1]
+        else:
+            _effect = self.enemy.status_effects.effects[page*5 + num - 1]
+
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info,args=[page,is_player,num])
-        #技一覧にもどる
-        self.check_status_effect(page,is_player)
+        result = enter(self.ui.status_effect_info,max_num=effect_cocunt,args=[page,is_player,num])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_treasure(_effect.effects[result-1],page,num)
+            else:
+                #技一覧にもどる
+                self.check_status_effect(page,is_player)
+        else:
+            #技一覧にもどる
+            self.check_status_effect(page,is_player)
     
     #--ステータス確認--#
     def check_stats(self):
@@ -433,10 +487,24 @@ class Battle:
                     
     #--お宝の付与状態詳細--#
     def status_effect_info_from_treasure(self,effect,page,num):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info_from_treasure,args=[effect])
-        #お宝詳細にもどる
-        self.treasure_info(page,num)
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_treasure(_effect.effects[result-1],page,num)
+            else:
+                #お宝詳細にもどる
+                self.treasure_info(page,num)
+        else:
+            #お宝詳細にもどる
+            self.treasure_info(page,num)
+
         
         
         

@@ -36,6 +36,17 @@ class BaseChara:
     #STを回復
     def recover_st(self,value):
         self.stats.st = min(self.stats.st + value,self.stats.max_st)
+
+        
+    #装備品の能力値変化を計算
+    def calculate_treasures_stats(self):
+        result_stats = self.treasures.get_all_stats()
+        for key,value in result_stats.items():
+            self.stats.set_state(key,max(self.base_stats.get_state(key) + value,1))
+            
+    #装備品の能力値変化値を取得
+    def get_treasures_stats(self):
+        return self.treasures.get_all_stats()
         
     #状態変化から能力変化値を計算
     def calculate_modifier(self):
@@ -53,7 +64,7 @@ class BaseChara:
         stats_name = {"at","df","mg","md","sp"}
         self.final_stats = BaseStats(self.stats.max_hp,self.stats.max_st,0,0,0,0,0)
         for param in stats_name:
-            final_value = self.stats.get_state(param) * self.modifiers.get_rate(param)
+            final_value = max(self.stats.get_state(param) * self.modifiers.get_rate(param),1)
             self.final_stats.set_state(param,final_value)
             
     #-- ↓ 敵AI用 ↓ --#
@@ -147,7 +158,7 @@ class BaseStatusEffects:
                 self.effects[i].level = min(self.effects[i].level,3)
         
     #特定の状態を持っているかを取得
-    def has_effect(self,effect_class=None,effect_name=None,effect_tag=None):
+    def has_effect(self,effect_tag=None,effect_class=None,effect_name=None):
         if effect_class is not None:
             return any(isinstance(effect,effect_class) for effect in self.effects)
         elif effect_name is not None:
@@ -157,7 +168,7 @@ class BaseStatusEffects:
             return any(isinstance(effect,_class) for effect in self.effects)
         
     #所持している状態を取得
-    def get_effect(self,effect_class=None,effect_name=None,effect_tag=None):
+    def get_effect(self,effect_tag=None,effect_class=None,effect_name=None):
         if effect_class is not None:
             return next((effect for effect in self.effects if isinstance(effect,effect_class)),None)
         elif effect_name is not None:
@@ -188,6 +199,11 @@ class BaseStatusEffects:
     #状態リストを初期化
     def reset(self):
         self.effects.clear()
+
+    #各状態に戦闘クラスを登録
+    def set_battle_class(self,battle_class):
+        for effect in self.effects:
+            effect.set_battle_class(battle_class)
 
     #効果発動
     def activate_effect(self,effect_tag):

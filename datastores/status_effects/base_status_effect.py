@@ -1,11 +1,11 @@
 from common import split_text,text_width
 
 class BaseStatusEffect:
-    def __init__(self,name,turn=None,level=None,effect=None):
+    def __init__(self,name,turn=None,level=None,effects=None):
         self.name = name
         self.turn = turn
         self.level = level
-        self.effect = effect
+        self.effects = effects
         self.master = None
         self.source = None
         self.info = []

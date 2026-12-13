@@ -4,7 +4,7 @@
     "main_event": {
         "text": [
             "居眠り中のゴブリンを発見した",
-            "部屋の中央には大きな箱と小さな袋が見える[あいうえお][あいうえお]あいうえおあいうえお",
+            "部屋の中央には大きな箱と小さな袋が見える",
             "中に何かが入ってるかもしれない"
         ],
         "choices": {
@@ -25,21 +25,19 @@
     },
     "sub_event_1": {
         "text1": ["ゴブリンが起きないよう素早く袋を回収した"],
-        "get_treasure": 
-            {
-                "tag": "emergency_ration",
-                "prob": 70,
-                "miss_text": "袋には何も入っていなかった.."
+        "get_treasure": {
+            "tag": "emergency_ration",
+            "prob": 80,
+            "miss_text": "袋には何も入っていなかった.."
         },
         "text2": ["ゴブリンが起きないうちに部屋を出た"]
     },
     "sub_event_2": {
         "text1": ["箱の中に使えるものがないか探してみた"],
-        "get_treasure": 
-            {
-                "tag": "flame_charm",
-                "prob": 70,
-                "miss_text": "箱には何も入っていなかった.."
+        "get_treasure": {
+            "tag": "flame_charm",
+            "prob": 80,
+            "miss_text": "箱には何も入っていなかった.."
         },
         "text2": ["後ろからゴブリンが奇襲をしかけてきた！"],
         "damage":{
@@ -54,21 +52,19 @@
             "prob": 100,
             "miss_text": "敵は見つかりませんでした",
             "effect": {
-                "tag": "blindness",
+                "tag": "sleep",
                 "source": "o",
-                "turn": 2
+                "turn": 3
             },
             "encount_text": "ぐっすり眠っているようだ"
         },
-        "get_treasure1": 
-            {
-                "tag": "rough_hewn_club",
-                "prob": 50
+        "get_treasure1": {
+            "tag": "rough_hewn_club",
+            "prob": 50
         },
-        "get_treasure2": 
-            {
-                "tag": "ambush_orb",
-                "prob": 50
+        "get_treasure2": {
+            "tag": "ambush_orb",
+            "prob": 50
         },
         "text2": ["いつの間にか袋と箱がなくなっていた"]
     }

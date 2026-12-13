@@ -108,13 +108,21 @@ class Floor:
             
     #--休憩部屋--#
     def rest_area(self):
-        #休憩してHP(1/3)とTP(全回復)を回復
-        hp_amount = self.player.stats.max_hp // 5
-        st_amount = self.player.stats.max_st
-        self.player.recover_hp(hp_amount)
-        self.player.recover_st(st_amount)
+        #通常の回復量(HP:20%,ST:100%)
+        hp_amount = 20
+        st_amount = 100
+
+        #闇討ちの呪玉
+        if self.player.treasures.has_treasure("ambush_orb"):
+            hp_amount = max(hp_amount - 5,0)
+
+        #休憩してHPとTPを回復
+        hp_value = int(self.player.stats.max_hp * (hp_amount / 100))
+        st_value = int(self.player.stats.max_st * (st_amount / 100))
+        self.player.recover_hp(hp_value)
+        self.player.recover_st(st_value)
         #UI表示
-        enter(self.ui.bleak_room,args=[hp_amount,st_amount])
+        enter(self.ui.bleak_room,args=[hp_value,st_value])
         #次のフロアへ
         self.next_floor()
     
@@ -178,10 +186,23 @@ class Floor:
                 
     #--技の付与状態詳細--#
     def status_effect_info_from_move(self,effect,page,num,move=None,is_learn_move=False):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info_from_move,args=[effect])
-        #技詳細にもどる
-        self.move_info(page=page,num=num,move=move,is_learn_move=is_learn_move)
+        result = enter(self.ui.status_effect_info_from_move,max_num=effect_cocunt,args=[effect])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_move(_effect.effects[result-1],page,num,move,is_learn_move)
+            else:
+                #技詳細にもどる
+                self.move_info(page,num,move,is_learn_move)
+        else:
+            #技詳細にもどる
+            self.move_info(page,num,move,is_learn_move)
     
     #--ステータス確認--#
     def check_stats(self):
@@ -242,10 +263,23 @@ class Floor:
                     
     #--お宝の付与状態詳細--#
     def status_effect_info_from_treasure(self,effect,page,num):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
         #UI表示
-        enter(self.ui.status_effect_info_from_treasure,args=[effect])
-        #お宝詳細にもどる
-        self.treasure_info(page,num)
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect])
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_treasure(_effect.effects[result-1],page,num)
+            else:
+                #お宝詳細にもどる
+                self.treasure_info(page,num)
+        else:
+            #お宝詳細にもどる
+            self.treasure_info(page,num)
     
 
         

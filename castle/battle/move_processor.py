@@ -135,6 +135,10 @@ class MoveProcessor:
 
     #ダメージ
     def damage(self,damage):
+        #敵からのダメージ時は被ダメージイベント発火
+        if self.target is not self.user:
+            self.target.status_effects.event_trigger("on_move_damage")
+
         #技が命中
         if damage <= 0:
             damage_text = f"{self.target.name}はダメージを受けていない"
@@ -168,7 +172,7 @@ class MoveProcessor:
             _effect.set_battle_class(self.battle_class)
             
             #すでに付与されている場合
-            if _target.status_effects.has_effect(effect_data.effect):
+            if _target.status_effects.has_effect(effect_class=effect_data.effect):
                 #レベルの要素を持つ場合
                 if _effect.level is not None:
                     #レベルが最大ではない時は強化

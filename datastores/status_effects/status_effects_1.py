@@ -67,7 +67,7 @@ class SneakABite(BaseStatusEffect):
         if self.master.stats.hp <= self.master.stats.max_hp // 4:
             self.sep.add_message(f"{self.master.name}の{self.name}の効果")
             self.sep.recovey_hp(int(self.master.stats.max_hp * 0.1 * self.level),target="s",master=self.master)
-            self.master.status_effects.remove_effect(self)
+            self.sep.remove_effect(effect=self,master=self.master)
 
 #炎の拳
 class FlameFist(BaseStatusEffect):
@@ -75,7 +75,7 @@ class FlameFist(BaseStatusEffect):
         super().__init__(
             name = "炎の拳",
             level = level,
-            effect = [SED(tag="burn",target='o',acc=100,turn=2)]
+            effects = [SED(tag="burn",target='o',acc=100,turn=2)]
         )
         self.set_info("技[攻撃]で敵にダメージを与えた際に[20xLv]%の確率で敵に[やけど(2ターン)]を付与。")
     #攻撃時
@@ -101,3 +101,16 @@ class Burn(BaseStatusEffect):
         self.sep.add_message(f"{self.master.name}の{self.name}の効果")
         value = int(self.master.stats.max_hp * 0.04)
         self.sep.damage(value,target='s',master=self.master)
+
+#ねむり
+class Sleep(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "ねむり",
+            turn = turn
+        )
+        self.set_modifier(df=-1,md=-1)
+        self.set_info("防御-1,魔防-1","行動不能","技のダメージを受けた時、この状態を解除する")
+    #技のダメージを受けた時
+    def on_move_damage(self):
+        self.sep.remove_effect(effect=self,master=self.master)

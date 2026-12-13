@@ -144,6 +144,14 @@ class BattleUI:
         
         texts = []
         texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+
+        if effect.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{effect.effects[0].instance_effect().name}"
+            if len(effect.effects) == 2:
+                effect_texts += f",2:{effect.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])
@@ -221,6 +229,14 @@ class BattleUI:
         
         texts = []
         texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+
+        if effect.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{effect.effects[0].instance_effect().name}"
+            if len(effect.effects) == 2:
+                effect_texts += f",2:{effect.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])
@@ -322,6 +338,14 @@ class BattleUI:
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])
+
+        if effect.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{effect.effects[0].instance_effect().name}"
+            if len(effect.effects) == 2:
+                effect_texts += f",2:{effect.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
         
         texts.append([7,text.text("(Enter)",head=40)])
         #改行を挿入

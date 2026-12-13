@@ -118,6 +118,14 @@ class FloorUI:
         
         texts = []
         texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+
+        if effect.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{effect.effects[0].instance_effect().name}"
+            if len(effect.effects) == 2:
+                effect_texts += f",2:{effect.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])
@@ -132,11 +140,16 @@ class FloorUI:
         #表示するデータを取得
         base = self.player.base_stats.get_all_state()
         modi = self.player.get_treasures_stats()
-        
+
+        for k,v in base.items():
+            if k in modi:
+                base[k] = max(base[k] + modi[k],1)
+        #base = {k:(max(v + (modi[k] if (k in modi) else 0)),1) for k,v in base.items()}
+        #"+","-"の表記
         modi = {k:(f"+{v}" if v >= 0 else f"{v}") for k,v in modi.items()}
         
         texts = []
-        texts.append([1,text.horiz([text.tab(f"(基礎)","(お宝)",width=11),text.tab(f"(基礎)","(お宝)",width=11)],head=2)])
+        texts.append([1,text.horiz([text.tab(f"(合計)","(お宝)",width=11),text.tab(f"(合計)","(お宝)",width=11)],head=2)])
         texts.append([2,text.horiz([text.tab_right(text.tab_right("HP",f"{base['max_hp']}",width=6),f"{modi['max_hp']}",width=8),
                                     text.tab_right(text.tab_right("ST",f"{base['max_st']}",width=6),f"{modi['max_st']}",width=8)],head=2)])
         
@@ -214,6 +227,14 @@ class FloorUI:
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])
+
+        if effect.effects is not None:
+            effect_texts = ""
+            effect_texts += f"(1:{effect.effects[0].instance_effect().name}"
+            if len(effect.effects) == 2:
+                effect_texts += f",2:{effect.effects[0].instance_effect().name}"
+            effect_texts += ")"
+            texts.append([6,text.horiz_free([[effect_texts,2],["(番号:詳細)",36]])])
         
         texts.append([7,text.text("(Enter)",head=40)])
         #改行を挿入
