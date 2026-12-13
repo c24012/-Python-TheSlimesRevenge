@@ -90,8 +90,10 @@ def prob(persent):
     return num <= int(persent)
     
 #--重み付き抽選--#
-def choice(items,count=1):
-    elements,weights = map(list,zip(*items))
+def choice(items:list|dict,count=1):
+    if type(items) is dict:
+        items = map(list,items.items())
+        elements,weights = map(list,zip(*items))
     if count == 1:
         return random.choices(elements,weights=weights)[0]
     else:

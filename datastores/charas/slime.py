@@ -46,11 +46,7 @@ class Moves(BaseMoves):
 #--お宝--#
 class Treasures(BaseTreasures):
     def __init__(self):
-        super().__init__([
-            "flame_charm",
-            "emergency_ration",
-            "bracelet_of_chains"
-            ])
+        super().__init__([])
         
 
 

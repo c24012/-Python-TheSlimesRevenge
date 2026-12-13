@@ -71,10 +71,13 @@ class BattleUI:
         
     #--行動選択--#
     def select_action(self,redo=False):
+        move_name,parsent = self.enemy.get_planned_move(is_get_parsent=True)
+
         texts = []
         texts.append([1,f" {self.player.name}の行動"])
-        texts.append([3,text.horiz(["1: 戦う","2: 状態変化"],head=2)])
-        texts.append([5,text.horiz(["3: 能力変化","4: お宝確認"],head=2)])
+        texts.append([2,f" (敵行動予測:{move_name} {parsent}%)"])
+        texts.append([4,text.horiz(["1: 戦う","2: 状態変化"],head=2)])
+        texts.append([6,text.horiz(["3: 能力変化","4: お宝確認"],head=2)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,"戦闘",redo)

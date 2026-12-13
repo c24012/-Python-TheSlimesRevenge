@@ -1,4 +1,4 @@
-import copy
+import copy,random
 from datastores.move_datastore import MoveDataStore as MStore
 from datastores.status_effect_datastore import StatusEffectDataStore as SEStore
 from datastores.treasures_datastore import TreasuresDataStore as TStore
@@ -14,6 +14,9 @@ class BaseChara:
         self.moves = None				#技
         self.encount_ms = ""			#エンカウントメッセージ
         self.is_dead = False			#死亡フラグ
+        #モンスター用変数
+        self.planned_move = None        #次の技確率リスト
+
         
     #被ダメージ
     def damage(self,value,endure=False):
@@ -72,14 +75,39 @@ class BaseChara:
     #行動AI
     def action(self,player):
         pass
+
+    #次の技を選択
+    def set_planned_move(player):
+        pass
             
     #スタミナ不足技を削除
     def exclude_move_list(self,moves):
-        result = copy.deepcopy(moves)
-        for i in range(len(moves)):
-            if self.stats.st < self.moves.get_move(moves[i][0]).st:
-                result.remove(moves[i])
-        return result
+        for k in moves:
+            if self.stats.st < self.moves.get_move(k).st:
+                moves[k] = 0
+
+    #次の技で確率が一番高い技を取得
+    def get_planned_move(self,is_get_parsent=False):
+        if self.planned_move is None:
+            return
+        key = max(self.planned_move,key=self.planned_move.get)
+        if is_get_parsent:
+            return key,int(self.planned_move[key])
+        return key
+
+    #技の選択確率をガウス分布化
+    def generate_move_probabilities(self,moves,strength = 12.0):
+            #重みの合計
+            weight_total = sum(moves.values())
+            #重みを正規化
+            ratios = {k:(v / weight_total) for k,v in moves.items()}
+            #ガンマ分布による乱数を生成する
+            values = {k: (random.gammavariate(v * strength, 1.0) if v > 0 else 0) for k, v in ratios.items()}
+            #生成後の重みの合計
+            total = sum(values.values())
+            #重みを正規化
+            probs = {k:(v / total * 100) for k,v in values.items()}
+            return probs
     
     #-- ↓ キャラクターのデータクラス ↓ --#
         

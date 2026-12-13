@@ -3,6 +3,7 @@ from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCh
 class StatusEffectDataStore:
     def __init__(self):
         self.status_effects_data = {
+            # グループ1
             "power_charge":PowerCharge,                 #チャージ
             "hardening":Hardening,                      #硬化
             "blindness":Blindness,                      #盲目
@@ -11,7 +12,8 @@ class StatusEffectDataStore:
             "sneak_a_bite":SneakABite,                  #つまみ食い
             "flame_fist":FlameFist,                     #炎の拳
             "burn":Burn,                                #やけど
-            "sleep":Sleep
+            "sleep":Sleep                               #ねむり
+
         }
 
     #-指定状態を生成-#

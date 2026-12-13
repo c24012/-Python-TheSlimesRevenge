@@ -38,6 +38,9 @@ class Battle:
             #戦闘ターンカウント
             self.battle_turn[0] += 1
             
+            #敵の技選択確率を前もって決めておく
+            self.enemy.set_planned_move(self.player)
+            
             #状態チェック
             self.status_effects_check()
             

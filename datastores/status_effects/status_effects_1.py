@@ -19,6 +19,9 @@ class Blindness(BaseStatusEffect):
             turn = turn
             )
         self.set_info("技の命中が30%低下")
+    #効果処理
+    def process_effect(self):
+        return prob(30)
        
 #--怒り状態--#
 class Enraged(BaseStatusEffect):

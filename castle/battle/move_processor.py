@@ -85,7 +85,7 @@ class MoveProcessor:
             return False
         
         #盲目状態 確率計算(30%で技を外す)
-        if self.user.status_effects.has_effect(effect_name="盲目") and prob(30):
+        if self.player.status_effects.activate_effect("blindness"):
             self.message.append(f"{self.target.name}に当たらなかった")
             return False
         
@@ -95,8 +95,8 @@ class MoveProcessor:
             return False
         
         #硬化状態 ダメージ減衰
-        if self.target.status_effects.has_effect(effect_name="硬化"):
-            if damage >= 0:
+        if self.target.status_effects.has_effect("hardening"):
+            if damage > 0:
                 damage = max(int(damage * 0.3), 1)
 
         #技命中
@@ -109,8 +109,8 @@ class MoveProcessor:
         damage = self.calculate_damage(self.user.final_stats.mg,self.target.final_stats.md)
         
         #硬化状態 ダメージ減衰
-        if self.target.status_effects.has_effect(effect_name="硬化"):
-            if damage >= 0:
+        if self.target.status_effects.has_effect("hardening"):
+            if damage > 0:
                 damage = max(int(damage * 0.3), 1)
 
         #技命中
