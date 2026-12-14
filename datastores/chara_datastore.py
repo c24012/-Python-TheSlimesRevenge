@@ -1,11 +1,13 @@
 from .charas.slime import Slime
 from .charas.goblin import Goblin
+from .charas.cockatrice import Cockatrice
 
 class CharaDataStore:
     def __init__(self):
         self.charas_data = {
             "slime":Slime,          #スライム
             "goblin":Goblin,        #ゴブリン
+            "cockatrice":Cockatrice,#コカトリス
             }
     
     #-指定キャラを生成-#

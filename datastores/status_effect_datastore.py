@@ -1,4 +1,5 @@
-from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCharge,ConsecutiveAttacks,SneakABite,FlameFist,Burn,Sleep
+from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCharge,ConsecutiveAttacks,SneakABite,FlameFist,Burn,Sleep,Poison
+from .status_effects.status_effects_2 import Petrification
 
 class StatusEffectDataStore:
     def __init__(self):
@@ -11,9 +12,11 @@ class StatusEffectDataStore:
             "consecutive_attacks":ConsecutiveAttacks,   #連撃
             "sneak_a_bite":SneakABite,                  #つまみ食い
             "flame_fist":FlameFist,                     #炎の拳
-            "burn":Burn,                                #やけど
-            "sleep":Sleep                               #ねむり
-
+            "burn":Burn,                                #火傷
+            "sleep":Sleep,                              #眠り
+            "poison":Poison,                            #毒
+            # グループ2
+            "petrification":Petrification               #石化
         }
 
     #-指定状態を生成-#

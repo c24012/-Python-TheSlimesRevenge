@@ -46,7 +46,7 @@ class BraceletOfChains(BaseTreasure):
             name = "連鎖の輪",
             effects = [SED(tag="consecutive_attacks",target='s',acc=100,level=1)]
             )
-        self.set_info("戦闘開始時 連撃(Lv1) を自分に付与")
+        self.set_info("戦闘開始時[連撃(Lv1)]を自分に付与")
     #--戦闘開始イベント--#
     def on_start_battle(self):
         #状態変化を付与
@@ -78,7 +78,7 @@ class EmergencyRation(BaseTreasure):
             name = "非常食",
             effects = [SED(tag="sneak_a_bite",target='s',acc=100,level=1)]
         )
-        self.set_info("戦闘開始時 つまみ食い(Lv1) を自分に付与")
+        self.set_info("戦闘開始時[つまみ食い(Lv1)]を自分に付与")
     #--戦闘開始イベント--#
     def on_start_battle(self):
         #状態変化を付与
@@ -91,7 +91,7 @@ class FlameCharm(BaseTreasure):
             name = "炎のチャーム",
             effects = [SED(tag="flame_fist",target='s',acc=100,level=1)]
         )
-        self.set_info("戦闘開始時 炎の拳(Lv1) を自分に付与")
+        self.set_info("戦闘開始時[炎の拳(Lv1)]を自分に付与")
     #--戦闘開始イベント--#
     def on_start_battle(self):
         #状態変化を付与

@@ -8,7 +8,7 @@ class Pounce(BaseMove):
             category = "physical",
             power = 130,
             acc = 80,
-            st = 3,
+            st = 4,
             target = 'o'
             )
         self.set_info("勢いよく飛びかかって攻撃する")
@@ -21,11 +21,11 @@ class SandAttack(BaseMove):
             category = "physical",
             power = 30,
             acc = 100,
-            st = 2,
+            st = 3,
             target = 'o',
             effects = [SED(tag="blindness",target='o',acc=70,turn=3)]
             )
-        self.set_info("確率70%で相手に 盲目(3ターン) を付与する")
+        self.set_info("確率70%で相手に[盲目(3ターン)]を付与する")
         
 #--挑発--#
 class Taunt(BaseMove):
@@ -36,7 +36,7 @@ class Taunt(BaseMove):
             st = 2,
             effects = [SED(tag="enraged",target='o',turn=3)]
             )
-        self.set_info("相手に 怒り(3ターン) を付与する")
+        self.set_info("相手に[怒り(3ターン)]を付与する")
         
 
 

@@ -1,6 +1,7 @@
 from .moves.common import Attack,Rest,Observe
 from .moves.slime import Guard
 from .moves.goblin import Pounce,SandAttack,Taunt
+from .moves.cockatrice import Fire,PoisonSting,PetrifyingScream
 
 class MoveDataStore:
     def __init__(self):
@@ -9,14 +10,16 @@ class MoveDataStore:
             "attack":Attack,            #攻撃
             "rest":Rest,                #休憩
             "observe":Observe,          #様子を見る
-            
             #スライム
             "guard":Guard,              #防御
-        
             #ゴブリン
             "pounce":Pounce,            #飛びかかる
             "sand_attack":SandAttack,   #砂かけ
             "taunt":Taunt,              #挑発
+            #コカトリス
+            "fire":Fire,                            #ファイヤ
+            "poisonSting":PoisonSting,              #毒づき
+            "petrifying_scream":PetrifyingScream,   #石化の叫び
         
         }
     

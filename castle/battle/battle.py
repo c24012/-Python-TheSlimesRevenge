@@ -93,24 +93,9 @@ class Battle:
         self.player.calculate_modifier()
 
         #行動
-        turn = 1
-        while turn > 0:
-            #ねむり状態
-            if self.player.status_effects.has_effect("sleep"):
-                enter(self.ui.free,args=[[f"{self.player.name}はぐっすり眠っている.."]])
-                break
-
-            self.select_action()
-            turn -= 1
-
-            #死亡確認
-            if self.is_dead_check() is not None:
-                return
-
-            #連撃発動
-            if self.player.status_effects.activate_effect("consecutive_attacks"):
-                enter(self.ui.free,args=[[f"{self.player.name}の連撃の効果が発動した！"]])
-                turn += 1
+        is_dead = self.turn_action(is_player=True)
+        if is_dead:
+            return
 
         #行動終了イベント発火
         self.player.status_effects.event_trigger("on_action_end")
@@ -146,30 +131,9 @@ class Battle:
                     messages.append(f"{self.enemy.name}の{effect.name}の効果が消えた")
                 enter(self.ui.free,args=[messages])
         #行動
-        turn = 1
-        while turn > 0:
-
-            #ねむり状態
-            if self.enemy.status_effects.has_effect("sleep"):
-                enter(self.ui.free,args=[[f"{self.enemy.name}はぐっすり眠っている.."]])
-                break
-
-            #技を選択(行動AI)
-            move = self.enemy.action(self.player)
-            #発動する技分のスタミナを消費
-            self.enemy.use_st(move.st)
-            #選択した技を発動
-            self.mp.use_a_move(move,is_player=False)
-            turn -= 1
-
-            #死亡確認
-            if self.is_dead_check() is not None:
-                return
-
-            #連撃発動
-            if self.enemy.status_effects.activate_effect("consecutive_attacks"):
-                enter(self.ui.free,args=[[f"{self.enemy.name}の連撃の効果が発動した！"]])
-                turn += 1
+        is_dead = self.turn_action(is_player=False)
+        if is_dead:
+            return
 
         #行動終了イベント発火
         self.enemy.status_effects.event_trigger("on_action_end")
@@ -184,6 +148,40 @@ class Battle:
                 enter(self.ui.free,args=[messages])
         #状態変化による能力変化の更新
         self.enemy.calculate_modifier()
+
+    #それぞれのターン内行動
+    def turn_action(self,is_player):
+        _chara = self.player if is_player else self.enemy
+        turn = 1
+        while turn > 0:
+            #ねむり状態
+            if _chara.status_effects.has_effect("sleep"):
+                enter(self.ui.free,args=[[f"{_chara.name}はぐっすり眠っている.."]])
+                break
+            #石化状態
+            if _chara.status_effects.has_effect("petrification"):
+                enter(self.ui.free,args=[[f"{_chara.name}は石化して動けない！"]])
+                break
+
+            if is_player:
+                self.select_action()
+            else:
+                #技を選択(行動AI)
+                move = self.enemy.action(self.player)
+                #発動する技分のスタミナを消費
+                self.enemy.use_st(move.st)
+                #選択した技を発動
+                self.mp.use_a_move(move,is_player=False)
+            turn -= 1
+
+            #死亡確認
+            if self.is_dead_check() is not None:
+                return True
+
+            #連撃発動
+            if _chara.status_effects.activate_effect("consecutive_attacks"):
+                enter(self.ui.free,args=[[f"{self._chara.name}の連撃の効果が発動した！"]])
+                turn += 1
     
     #--状態チェック--#
     def status_effects_check(self):

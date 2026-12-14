@@ -161,6 +161,8 @@ class MoveProcessor:
         for _target in targets:
             #失敗 確率計算
             if prob(100 - effect_data.acc):
+                if self.move.category == "special":
+                    self.message.append(f"{_target.name}に変化はなかった")
                 continue
             
             #生成して付与対象と発生元を登録

@@ -15,7 +15,7 @@ class Goblin(BaseChara):
 
     #次の技選択予定
     def set_planned_move(self,player):
-        moves = {"攻撃":8,"飛びかかる":2,"砂かけ":5,"挑発":5,"様子を見る":1,"休憩":0}
+        moves = {"攻撃":7,"飛びかかる":2,"砂かけ":5,"挑発":5,"様子を見る":3,"休憩":0}
 
         #プレイヤーが怒り状態だと選ばれない
         if player.status_effects.has_effect(effect_name="怒り"):
@@ -61,11 +61,11 @@ class Stats(BaseStats):
         super().__init__(
             hp = 130,		#HP(体力)
             st = 10,		#ST(スタミナ)
-            at = 15,		#攻撃
-            df = 5,			#防御
+            at = 12,		#攻撃
+            df = 8,		#防御
             mg = 5,			#魔法
             md = 5,			#魔防
-            sp = 15,		#俊敏
+            sp = 10,		#俊敏
             )
 
 #--能力変化--#

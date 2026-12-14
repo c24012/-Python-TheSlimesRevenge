@@ -2,7 +2,7 @@ from .base_status_effect import BaseStatusEffect
 from .status_effect_data import StatusEffectData as SED
 from common import prob
 
-#--硬化状態--#
+#硬化状態
 class Hardening(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
@@ -11,7 +11,7 @@ class Hardening(BaseStatusEffect):
             )
         self.set_info("受けるダメージを70%軽減")
 
-#--盲目状態--#
+#盲目状態
 class Blindness(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
@@ -23,7 +23,7 @@ class Blindness(BaseStatusEffect):
     def process_effect(self):
         return prob(30)
        
-#--怒り状態--#
+#怒り状態
 class Enraged(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
@@ -33,7 +33,7 @@ class Enraged(BaseStatusEffect):
         self.set_modifier(at=1,df=-1,md=-1)
         self.set_info("攻撃+1,防御-1,魔防-1")
 
-#--ためる--#
+#ためる
 class PowerCharge(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
@@ -89,11 +89,11 @@ class FlameFist(BaseStatusEffect):
                 for _effect in self.effect:
                     self.sep.give_effects(_effect,master=self.master)
 
-#やけど
+#火傷
 class Burn(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
-            name = "やけど",
+            name = "火傷",
             turn = turn
         )
         self.set_modifier(df=-1)
@@ -105,11 +105,11 @@ class Burn(BaseStatusEffect):
         value = int(self.master.stats.max_hp * 0.04)
         self.sep.damage(value,target='s',master=self.master)
 
-#ねむり
+#眠り
 class Sleep(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
-            name = "ねむり",
+            name = "眠り",
             turn = turn
         )
         self.set_modifier(df=-1,md=-1)
@@ -117,3 +117,20 @@ class Sleep(BaseStatusEffect):
     #技のダメージを受けた時
     def on_move_damage(self):
         self.sep.remove_effect(effect=self,master=self.master)
+
+#毒
+class Poison(BaseStatusEffect):
+    def __init__(self,turn,level):
+        super().__init__(
+            name = "毒",
+            turn = turn
+        )
+        self.set_modifier(df=-1)
+        self.set_info("行動終了時、最大HP6%分のダメージを受ける")
+    #自分のターン終了時
+    def on_action_end(self):
+        #HPを減少
+        self.sep.add_message(f"{self.master.name}の{self.name}の効果")
+        value = int(self.master.stats.max_hp * 0.06)
+        self.sep.damage(value,target='s',master=self.master)
+
