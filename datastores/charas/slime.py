@@ -46,7 +46,18 @@ class Moves(BaseMoves):
 #--お宝--#
 class Treasures(BaseTreasures):
     def __init__(self):
-        super().__init__([])
+        super().__init__([
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife",
+            "rusted_knife"
+        ])
         
 
 

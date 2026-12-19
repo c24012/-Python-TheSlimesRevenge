@@ -9,7 +9,10 @@ class Hardening(BaseStatusEffect):
             name = "硬化",
             turn = turn
             )
-        self.set_info("受けるダメージを70%軽減")
+        self.set_info("受けるダメージを70%軽減","技のダメージを受けた時、この状態を解除する")
+    #技のダメージを受けた時
+    def on_move_damage(self):
+        self.sep.remove_effect(effect=self,master=self.master)
 
 #盲目状態
 class Blindness(BaseStatusEffect):
@@ -86,7 +89,7 @@ class FlameFist(BaseStatusEffect):
         if self.master.moves.before_move.name == "攻撃":
             if prob(20 * self.level):
                 self.sep.add_message(f"{self.master.name}の{self.name}の効果")
-                for _effect in self.effect:
+                for _effect in self.effects:
                     self.sep.give_effects(_effect,master=self.master)
 
 #火傷

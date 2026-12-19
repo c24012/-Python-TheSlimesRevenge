@@ -264,22 +264,24 @@ class Explore:
             
             #このページの技の数
             move_count = len(player.moves.moves) - (page * 9)
+            #最大ページ数
+            max_page = (len(self.player.moves.moves) - 1) // 9
             #次のページがあるか確認
-            not_last = ((page + 1) != (len(player.moves.moves) // 9 + 1))
+            last_page = (page == max_page)
             #前のページがあるか確認
-            not_first = (page != 0)
+            first_page = (page == 0)
             
             #UI表示
             result = enter(ui.move_list,max_num=move_count,args=[page],
-                           is_next=not_last,is_before=not_first)
+                           is_next=True,is_before=True)
             
             if isinstance(result,str):
                 # "":次のページへ
                 if result == "":
-                    move_list(page + 1)
+                    move_list(0 if last_page else page + 1)
                 # b: 前のページへ
                 elif result == "b":
-                    move_list(page - 1)
+                    move_list(max_page if first_page else page - 1)
                 #*1~9:技の詳細へ
                 elif result[0] == "*":
                     move_info(page,num=result[1])
@@ -335,25 +337,27 @@ class Explore:
             
             #このページの技の数
             move_count = len(player.treasures.treasures) - (page * 9)
+            #最大ページ数
+            max_page = (len(self.player.treasures.treasures) - 1) // 9
             #次のページがあるか確認
-            not_last = ((page + 1) != (len(player.treasures.treasures) // 9 + 1))
+            last_page = (page == max_page)
             #前のページがあるか確認
-            not_first = (page != 0)
+            first_page = (page == 0)
         
             #UI表示
             result = enter(ui.treasures_list,max_num=move_count,args=[page],
-                       is_info=True,is_next=not_last,is_before=not_first)
+                       is_info=True,is_next=True,is_before=True)
         
             if isinstance(result,str):
                 # "":次のページへ
                 if result == "":
-                    treasure_list(page + 1)
+                    treasure_list(0 if last_page else page + 1)
                 # b: 前のページへ
                 elif result == "b":
                     treasure_list(page - 1)
                 #*1~9:技の詳細へ
                 elif result[0] == "*":
-                    treasure_info(page,num=result[1])
+                    treasure_info(max_page if first_page else page,num=result[1])
             # 数値
             else:
                 # 1∼9:各技を繰り出す

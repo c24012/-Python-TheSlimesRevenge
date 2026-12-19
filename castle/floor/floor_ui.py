@@ -61,7 +61,7 @@ class FloorUI:
         for i in range(9):
             if len(moves) > i:
                 move_texts[i] = (f"{i+1}:{text.tab(moves[i].name,f'ST{moves[i].st}',width=15)}")
-        max_page = len(self.player.moves.moves) // 9 + 1
+        max_page = (len(self.player.moves.moves) - 1) // 9 + 1
                 
         texts = []
         texts.append([1,text.horiz([move_texts[0],move_texts[5]],head=1)])
@@ -173,7 +173,7 @@ class FloorUI:
         for i in range(9):
             if len(treasures) > i:
                 treasure_texts[i] = (f"{i+1}:{treasures[i].name}")
-        max_page = len(self.player.treasures.treasures) // 9 + 1
+        max_page = (len(self.player.treasures.treasures) - 1) // 9 + 1
                 
         texts = []
         texts.append([1,text.horiz([treasure_texts[0],treasure_texts[5]],head=1)])

@@ -270,22 +270,24 @@ class Battle:
         
         #このページの技の数
         move_count = len(self.player.moves.moves) - (page * 9)
+        #最大ページ数
+        max_page = (len(self.player.moves.moves) - 1) // 9
         #次のページがあるか確認
-        not_last = ((page + 1) != (len(self.player.moves.moves) // 9 + 1))
+        last_page = (page == max_page)
         #前のページがあるか確認
-        not_first = (page != 0)
+        first_page = (page == 0)
         
         #UI表示
         result = enter(self.ui.move_list,max_num=move_count,args=[page],
-                       is_info=True,is_back=True,is_next=not_last,is_before=not_first)
+                       is_info=True,is_back=True,is_next=True,is_before=True)
         
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.move_list(page + 1)
+                self.move_list(0 if last_page else page + 1)
             # b: 前のページへ
             elif result == "b":
-                self.move_list(page - 1)
+                self.move_list(max_page if first_page else page - 1)
             # *n: 詳細へ
             elif result[0] == '*':
                 self.move_info(page=page,num=int(result[1]))
@@ -371,28 +373,29 @@ class Battle:
         if is_player:
             #{page}ページの状態変化の数
             effect_count = len(self.player.status_effects.effects) - (page * 5)
-            #次のページがあるか確認
-            last_page = ((page + 1) == (len(self.player.status_effects.effects) // 5 + 1))
+            #最大ページ数
+            max_page = (len(self.player.status_effects.effects) - 1) // 5
         else:
             #{page}ページの状態変化の数
             effect_count = len(self.enemy.status_effects.effects) - (page * 5)
-            #次のページがあるか確認
-            last_page = ((page + 1) == (len(self.enemy.status_effects.effects) // 5 + 1))
-            
+            #最大ページ数
+            max_page = (len(self.enemy.status_effects.effects) - 1) // 5
+        #次のページがあるか確認
+        last_page = (page == max_page)
         #前のページがあるか確認
         first_page = (page == 0)
 
         #UI表示
         result = enter(self.ui.check_status_effect,max_num=effect_count,args=[page,is_player],
-                       is_back=True,is_next=not last_page,is_before=not first_page)
+                       is_back=True,is_next=True,is_before=True)
         
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.check_status_effect(page + 1)
+                self.check_status_effect(0 if last_page else page + 1)
             # b: 前のページへ
             elif result == "b":
-                self.check_status_effect(page - 1)
+                self.check_status_effect(max_page if first_page else page - 1)
         # 数値
         else:
             # 0 or None:行動選択へ
@@ -439,22 +442,24 @@ class Battle:
         
         #このページの技の数
         move_count = len(self.player.treasures.treasures) - (page * 9)
+        #最大ページ数
+        max_page = (len(self.player.treasures.treasures) - 1) // 9
         #次のページがあるか確認
-        not_last = ((page + 1) != (len(self.player.treasures.treasures) // 9 + 1))
+        last_page = (page == max_page)
         #前のページがあるか確認
-        not_first = (page != 0)
+        first_page = (page == 0)
         
         #UI表示
         result = enter(self.ui.treasures_list,max_num=move_count,args=[page],
-                       is_info=True,is_back=True,is_next=not_last,is_before=not_first)
+                       is_info=True,is_back=True,is_next=True,is_before=True)
         
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.treasure_list(page + 1)
+                self.treasure_list(0 if last_page else page + 1)
             # b: 前のページへ
             elif result == "b":
-                self.treasure_list(page - 1)
+                self.treasure_list(max_page if first_page else page - 1)
         # 数値
         else:
             # 1∼9:各技を繰り出す

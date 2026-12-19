@@ -1,3 +1,4 @@
+import random
 from common import enter,prob
 
 class MoveProcessor:
@@ -78,6 +79,12 @@ class MoveProcessor:
     #物理技
     def physical_move(self):
         damage = self.calculate_damage(self.user.final_stats.at,self.target.final_stats.df)
+        #回避可能か
+        can_be_dodged = True
+
+        #眠り状態 回避不可
+        if self.target.status_effects.has_effect("sleep"):
+            can_be_dodged = False
         
         #技を外す 確率計算
         if prob(100 - self.move.acc):
@@ -85,12 +92,12 @@ class MoveProcessor:
             return False
         
         #盲目状態 確率計算(30%で技を外す)
-        if self.player.status_effects.activate_effect("blindness"):
+        if self.user.status_effects.activate_effect("blindness"):
             self.message.append(f"{self.target.name}に当たらなかった")
             return False
         
         #俊敏差による回避 確率計算
-        if prob(min((self.target.stats.sp - self.user.stats.sp)/10 +self.target.stats.sp/self.user.stats.sp,90))	:
+        if prob(min((self.target.stats.sp - self.user.stats.sp)/10 +self.target.stats.sp/self.user.stats.sp,90)) and can_be_dodged:
             self.message.append(f"{self.target.name}は回避した")
             return False
         
@@ -107,7 +114,13 @@ class MoveProcessor:
     #魔法技
     def magical_move(self):
         damage = self.calculate_damage(self.user.final_stats.mg,self.target.final_stats.md)
-        
+        #回避可能か
+        can_be_dodged = True
+
+        #眠り状態 回避不可
+        if self.target.status_effects.has_effect("sleep"):
+            can_be_dodged = False
+
         #硬化状態 ダメージ減衰
         if self.target.status_effects.has_effect("hardening"):
             if damage > 0:
@@ -131,6 +144,7 @@ class MoveProcessor:
         high = pow(max((at + df) - abs(at - df),1) / 15,1.6) 	#高ステータス補正
         raito = (at + low) / (at + df + high) 					#防御に対しての攻撃の比率
         damage = baseDamage * raito + diff 						#火力指数*比率+差
+        damage = damage * random.uniform(0.8,1.2)
         return int(damage)
 
     #ダメージ

@@ -6,6 +6,6 @@ class Guard(BaseMove):
         super().__init__(
             name = "防御",
             category = "special",
-            effects = [SED(tag="hardening",target='s',acc=100,turn=1)]
+            effects = [SED(tag="hardening",target='s',acc=100,turn=2)]
             )
-        self.set_info("自分に 硬化(1ターン) を付与する")
+        self.set_info("自分に 硬化(2ターン) を付与する")

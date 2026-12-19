@@ -133,22 +133,24 @@ class Floor:
         
         #このページの技の数
         move_count = len(self.player.moves.moves) - (page * 9)
+        #最大ページ数
+        max_page = (len(self.player.moves.moves) - 1) // 9
         #次のページがあるか確認
-        not_last = ((page + 1) != (len(self.player.moves.moves) // 9 + 1))
+        last_page = (page == max_page)
         #前のページがあるか確認
-        not_first = (page != 0)
+        first_page = (page == 0)
         
         #UI表示
         result = enter(self.ui.move_list,max_num=move_count,args=[page],
-                       is_back=True,is_next=not_last,is_before=not_first)
+                       is_back=True,is_next=True,is_before=True)
         
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.move_list(page + 1)
+                self.move_list(0 if last_page else page + 1)
             # b: 前のページへ
             elif result == "b":
-                self.move_list(page - 1)
+                self.move_list(max_page if first_page else page - 1)
         # 数値
         else:
             # 1∼9:技の詳細へ
@@ -216,22 +218,24 @@ class Floor:
         print("確認")
         #このページの技の数
         move_count = len(self.player.treasures.treasures) - (page * 9)
+        #最大ページ数
+        max_page = (len(self.player.treasures.treasures) - 1) // 9
         #次のページがあるか確認
-        not_last = ((page + 1) != (len(self.player.treasures.treasures) // 9 + 1))
+        last_page = (page == max_page)
         #前のページがあるか確認
-        not_first = (page != 0)
+        first_page = (page == 0)
         
         #UI表示
         result = enter(self.ui.treasures_list,max_num=move_count,args=[page],
-                       is_info=True,is_back=True,is_next=not_last,is_before=not_first)
+                       is_info=True,is_back=True,is_next=True,is_before=True)
         
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.treasure_list(page + 1)
+                self.treasure_list(0 if last_page else page + 1)
             # b: 前のページへ
             elif result == "b":
-                self.treasure_list(page - 1)
+                self.treasure_list(max_page if first_page else page - 1)
         # 数値
         else:
             # 1∼9:各技を繰り出す
