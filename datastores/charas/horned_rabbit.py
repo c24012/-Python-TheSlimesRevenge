@@ -15,11 +15,11 @@ class HornedRabbit(BaseChara):
 
     #次の技選択予定
     def set_planned_move(self,player,turn):
-        moves = {"攻撃":7,"かぶりつく":5,"無痛":4,"不死身の舞":4,"休憩":0}
+        moves = {"攻撃":7,"突進":5,"高速移動":4,"準備運動":4,"休憩":0}
 
         #1ターン目は不死身の舞確定
         if turn == 1:
-            self.planned_move = {"不死身の舞":100}
+            self.planned_move = {"準備運動":100}
             return
         #自身が鈍感状態だと選ばれない
         if self.status_effects.has_effect(effect_name="鈍感"):
@@ -73,8 +73,8 @@ class Moves(BaseMoves):
     def __init__(self):
         super().__init__([
             "attack",		#攻撃
-            "ram",		#突進
+            "ram",		    #突進
             "haste",		#高速移動
             "warm_up",		#準備運動
-            "rest"		#休憩
+            "rest"		    #休憩
             ])

@@ -58,7 +58,6 @@ class Floor:
         rooms.append(["next",False])
         random.shuffle(rooms)
         self.rooms = rooms
-        print(self.rooms)
         
         
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
@@ -105,12 +104,15 @@ class Floor:
                 return
             
             if len(self.rooms[result-1]) == 2:
-                is_empty = self.rooms[result-1][1]
+                if self.rooms[result-1][0] == "next":
+                    is_empty = False
+                else:
+                    is_empty = self.rooms[result-1][1]
             else:
                 is_empty = self.rooms[result-1][2]
 
             if is_empty:
-                self.invalid_room()
+                self.invalid_room(result)
                 return
 
             #導入UI
@@ -135,8 +137,8 @@ class Floor:
                 self.battle()
 
     #--無効部屋--#
-    def invalid_room(self):
-        enter(self.ui.empty_room)
+    def invalid_room(self,room_num):
+        enter(self.ui.empty_room,args=[room_num])
         self.select_room()
 
     #--リタイア--#
@@ -194,7 +196,7 @@ class Floor:
         #UI表示
         enter(self.ui.rest_area,args=[hp_value,st_value])
         #行動選択へ
-        self.select_action()
+        self.select_room()
 
 	#--階段--#
     def stairs(self):

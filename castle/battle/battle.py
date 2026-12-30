@@ -392,10 +392,10 @@ class Battle:
         if isinstance(result,str):
             # "":次のページへ
             if result == "":
-                self.check_status_effect(0 if last_page else page + 1)
+                self.check_status_effect(0 if last_page else page + 1,is_player)
             # b: 前のページへ
             elif result == "b":
-                self.check_status_effect(max_page if first_page else page - 1)
+                self.check_status_effect(max_page if first_page else page - 1,is_player)
         # 数値
         else:
             # 0 or None:行動選択へ
