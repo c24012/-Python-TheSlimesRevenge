@@ -1,5 +1,5 @@
 from .status_effects.status_effects_1 import Hardening,Blindness,Enraged,PowerCharge,ConsecutiveAttacks,SneakABite,FlameFist,Burn,Sleep,Poison
-from .status_effects.status_effects_2 import Petrification
+from .status_effects.status_effects_2 import Petrification,Infected,Insensitive,Revive
 
 class StatusEffectDataStore:
     def __init__(self):
@@ -16,7 +16,11 @@ class StatusEffectDataStore:
             "sleep":Sleep,                              #眠り
             "poison":Poison,                            #毒
             # グループ2
-            "petrification":Petrification               #石化
+            "petrification":Petrification,              #石化
+            "infected":Infected,                        #感染
+            "insensitive":Insensitive,                  #鈍感
+            "revive":Revive,                            #蘇生
+
         }
 
     #-指定状態を生成-#

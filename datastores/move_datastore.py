@@ -2,6 +2,7 @@ from .moves.common import Attack,Rest,Observe
 from .moves.slime import Guard
 from .moves.goblin import Pounce,SandAttack,Taunt
 from .moves.cockatrice import Fire,PoisonSting,PetrifyingScream
+from .moves.zombie import Gnaw,Painless,DanceOfImmortality
 
 class MoveDataStore:
     def __init__(self):
@@ -20,7 +21,10 @@ class MoveDataStore:
             "fire":Fire,                            #ファイヤ
             "poisonSting":PoisonSting,              #毒づき
             "petrifying_scream":PetrifyingScream,   #石化の叫び
-        
+            #ゾンビ
+            "gnaw":Gnaw,                                #かぶりつく
+            "painless":Painless,                        #無痛
+            "dance_of_immortality":DanceOfImmortality   #不死身の舞
         }
     
     #-指定技を生成-#

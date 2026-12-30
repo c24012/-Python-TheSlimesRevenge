@@ -1,4 +1,3 @@
-import random
 from common import choice
 from .base_chara import BaseChara,BaseStats,BaseModifiers,BaseStatusEffects,BaseMoves
 
@@ -14,7 +13,7 @@ class Goblin(BaseChara):
         self.encount_ms = "こん棒を振り回している"	 #エンカウントメッセージ
 
     #次の技選択予定
-    def set_planned_move(self,player):
+    def set_planned_move(self,player,turn):
         moves = {"攻撃":7,"飛びかかる":2,"砂かけ":5,"挑発":5,"様子を見る":3,"休憩":0}
 
         #プレイヤーが怒り状態だと選ばれない
@@ -41,7 +40,6 @@ class Goblin(BaseChara):
         self.exclude_move_list(moves)
         #ガンマ分布化
         self.planned_move = self.generate_move_probabilities(moves)
-        print(self.planned_move)
         
     #行動AI
     def action(self,player):
@@ -59,10 +57,10 @@ class Goblin(BaseChara):
 class Stats(BaseStats):
     def __init__(self):
         super().__init__(
-            hp = 130,		#HP(体力)
+            hp = 120,		#HP(体力)
             st = 10,		#ST(スタミナ)
             at = 12,		#攻撃
-            df = 8,		#防御
+            df = 8,		    #防御
             mg = 5,			#魔法
             md = 5,			#魔防
             sp = 10,		#俊敏

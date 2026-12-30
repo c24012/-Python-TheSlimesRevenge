@@ -4,7 +4,7 @@ panel = Panel()
 text = Text()
 floor_text = {1:" 1",2:" 2",3:" 3",4:" 4",5:" 5",6:" 6",7:" 7",8:" 8",9:" 9",10:"最上"}
 
-class ExploreUI:
+class EventsUI:
     def __init__(self,player,floor):
         self.player = player
         self.floor = floor

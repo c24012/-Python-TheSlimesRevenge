@@ -6,16 +6,16 @@ from datastores.treasures_datastore import TreasuresDataStore as TStore
 #--キャラクラス--#
 class BaseChara:
     def __init__(self):
-        self.name = None				#キャラ名
-        self.stats = None				#能力値
+        self.name = None			#キャラ名
+        self.stats = None			#能力値
         self.final_stats = None			#計算済み能力値
         self.modifiers = None			#能力変化
         self.status_effects = None		#状態変化
-        self.moves = None				#技
+        self.moves = None			#技
         self.encount_ms = ""			#エンカウントメッセージ
         self.is_dead = False			#死亡フラグ
         #モンスター用変数
-        self.planned_move = None        #次の技確率リスト
+        self.planned_move = None        	#次の技確率リスト
 
         
     #被ダメージ
@@ -27,6 +27,7 @@ class BaseChara:
                 self.stats.hp = 1
             else:
                 self.is_dead = True
+                self.status_effects.event_trigger("on_dead")
     
     #体力回復
     def recover_hp(self,value):
@@ -51,9 +52,15 @@ class BaseChara:
     def get_treasures_stats(self):
         return self.treasures.get_all_stats()
         
-    #状態変化から能力変化値を計算
+    #状態変化から能力変化を計算
     def calculate_modifier(self):
         modi_list = [0,0,0,0,0]
+
+        #鈍感状態 能力変化無効
+        if self.status_effects.has_effect("insensitive"):
+            self.modifiers.set_all(modi_list)
+            return
+
         for effect in self.status_effects.effects:
             result = effect.get_modifier()
             for i in range(5):
@@ -234,13 +241,13 @@ class BaseStatusEffects:
             effect.set_battle_class(battle_class)
 
     #効果発動
-    def activate_effect(self,effect_tag):
+    def activate_effect(self,effect_tag,*args):
         effect = self.get_effect(effect_tag=effect_tag)
         #指定された状態を持っていない場合は返却
         if effect is None:
             return False
         #状態の効果発動
-        result = effect.process_effect()
+        result = effect.process_effect(*args)
         if result is None:
             return False
         else:

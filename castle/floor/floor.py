@@ -1,14 +1,15 @@
-from common import enter,load_json,pickup
+from common import enter,load_json,pickup,random
 from datastores.chara_datastore import CharaDataStore as CStore
 from castle.battle.battle import Battle
 from castle.treasure_hunt.treasure_hunt import TreasureHunt
-from castle.explore.explore import Explore
+from castle.events.events import Events
 from .floor_ui import FloorUI
 
 class Floor:
     def __init__(self,player):
         self.player = player
         self.floor = [1]
+        self.rooms = None
         self.ui = FloorUI(player,self.floor)
         self.enemy = None
         self.is_defeated_king = None
@@ -17,8 +18,8 @@ class Floor:
     def start(self):
        #導入
        enter(self.ui.enter_floor)
-       #出現モンスターを抽選
-       self.choice_enemy()
+       #部屋を生成
+       self.create_room()
        #行動選択へ
        self.select_action()
 
@@ -37,45 +38,106 @@ class Floor:
     def exit_castle(self,is_defeated_king):
         self.is_defeated_king = is_defeated_king
 
-    #モンスターを抽選
-    def choice_enemy(self):
-        enemys_data = load_json(f"loot_tables/floors/floor_{self.floor[0]}.json")["enemys"]
-        enemy_tag = pickup(enemys_data)
-        self.enemy = CStore().inst(enemy_tag)
+	#部屋を作成
+    def create_room(self):
+        rooms = []
+        #戦闘部屋
+        enemys_tag = load_json(f"loot_tables/floors/floor_{self.floor[0]}.json")["enemys"]
+        for tag in enemys_tag:
+            rooms.append([tag,False])
+        #お宝
+        rooms.append(["treasure",False])
+        rooms.append(["treasure",False])
+        #イベント
+        rooms.append(["event",False])
+        rooms.append(["event",False])
+        #休憩
+        rooms.append(["rest",False,False])
+        rooms.append(["rest",False,False])
+        #階段
+        rooms.append(["next",False])
+        random.shuffle(rooms)
+        self.rooms = rooms
+        print(self.rooms)
         
-       
+        
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
         
     #--行動選択--#
     def select_action(self):
 
         #古びた図鑑を所持時,敵の名前を表示
-        enemy_name = self.enemy.name if self.player.treasures.has_treasure(tag="old_encyclopedia") else None
+        #enemy_name = self.enemy.name if self.player.treasures.has_treasure(tag="old_encyclopedia") else None
 
         #UI表示
-        result = enter(self.ui.select_action,max_num=6,args=[enemy_name],is_back=True)
+        result = enter(self.ui.select_action,max_num=4,is_back=True)
         
         # <0:リタイア> リタイア確認へ
         if result == 0 or result is None:
             self.retire()
-        # <1:戦闘> モンスターと戦闘開始
+        # <1:探索> 部屋選択へ
         elif result == 1:
-            self.battle()
-        # <2:お宝採集> お宝採集へ
+            self.select_room()
+        # <2:技確認> 技確認へ
         elif result == 2:
-            self.treasure_hunt()
-        # <3:探索> 探索へ
-        elif result == 3:
-            self.explore()
-        # <4:技確認> 技確認へ
-        elif result == 4:
             self.move_list(0)
-        # <5:能力確認> 能力確認へ
-        elif result == 5:
+        # <3:能力確認> 能力確認へ
+        elif result == 3:
             self.check_stats()
-        # <6:お宝確認> お宝確認へ
-        elif result == 6:
+        # <4:お宝確認> お宝確認へ
+        elif result == 4:
             self.treasure_list(0)
+
+	#--部屋選択--#
+    def select_room(self):
+        #UI表示
+        result = enter(self.ui.select_room,max_num=9,args=[self.rooms],is_back=True)
+        
+        # <0:もどる> 行動選択へ
+        if result == 0:
+            self.select_action()
+        # <1~9> 各部屋の処理
+        if 1 <= result <= 9:
+            #探索最終確認
+            yes_or_no = enter(self.ui.is_enter_room,args=[result],is_next=True,is_back=True,is_closed=True)
+            if yes_or_no == 0 or yes_or_no == "n":
+                self.select_room()
+                return
+            
+            if len(self.rooms[result-1]) == 2:
+                is_empty = self.rooms[result-1][1]
+            else:
+                is_empty = self.rooms[result-1][2]
+
+            if is_empty:
+                self.invalid_room()
+                return
+
+            #導入UI
+            enter(self.ui.enter_room,args=[result])
+            room = self.rooms[result-1][0]
+            self.rooms[result-1][1] = True
+            #お宝
+            if room == "treasure":
+                self.treasure_hunt()
+            #イベント
+            elif room == "event":
+                self.events()
+            #休憩
+            elif room == "rest":
+                self.rest_area(result)
+            #階段
+            elif room == "next":
+                self.stairs()
+            #戦闘
+            else:
+                self.enemy = CStore().inst(room)
+                self.battle()
+
+    #--無効部屋--#
+    def invalid_room(self):
+        enter(self.ui.empty_room)
+        self.select_room()
 
     #--リタイア--#
     def retire(self):
@@ -91,25 +153,33 @@ class Floor:
         if is_dead:
             self.exit_castle(is_defeated_king=False)
         else:
-            self.rest_area()
+            self.select_room()
 
     #--お宝採集--#
     def treasure_hunt(self):
         TreasureHunt(self.player,self.floor[0])
-        self.rest_area()
+        self.select_room()
 
-    #--探索--#
-    def explore(self):
-        is_dead = Explore(self.player,self.floor[0]).get_result()
+    #--イベント--#
+    def events(self):
+        is_dead = Events(self.player,self.floor[0]).get_result()
         if is_dead:
             self.exit_castle(is_defeated_king=False)
         else:
-            self.rest_area()
+            self.select_room()
             
     #--休憩部屋--#
-    def rest_area(self):
-        #通常の回復量(HP:20%,ST:100%)
-        hp_amount = 20
+    def rest_area(self,room_num):
+        #休憩部屋の使用確認UI
+        yes_or_no = enter(self.ui.is_rest,is_closed=True)
+        if yes_or_no == "n":
+            self.select_room()
+            return
+
+        self.rooms[room_num-1][2] = True
+        
+        #通常の回復量(HP:30%,ST:100%)
+        hp_amount = 30
         st_amount = 100
 
         #闇討ちの呪玉
@@ -122,9 +192,19 @@ class Floor:
         self.player.recover_hp(hp_value)
         self.player.recover_st(st_value)
         #UI表示
-        enter(self.ui.bleak_room,args=[hp_value,st_value])
-        #次のフロアへ
-        self.next_floor()
+        enter(self.ui.rest_area,args=[hp_value,st_value])
+        #行動選択へ
+        self.select_action()
+
+	#--階段--#
+    def stairs(self):
+        yes_or_no = enter(self.ui.stairs,is_closed=True)
+        if yes_or_no == "y":
+            enter(self.ui.next_floor)
+            self.next_floor()
+        else:
+            self.select_room()
+            
     
     #-- ↓ 情報確認用コマンド ↓ --#
     

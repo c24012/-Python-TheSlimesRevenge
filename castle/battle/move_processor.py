@@ -1,5 +1,6 @@
 import random
 from common import enter,prob
+from datastores.move_datastore import MoveDataStore as MStore
 
 class MoveProcessor:
     def __init__(self,player,enemy,ui,battle_class):
@@ -22,15 +23,21 @@ class MoveProcessor:
         
     #技を使用
     def use_a_move(self,move,is_player):
-
+        
         #messageの初期化
         self.reset_massage()
-        
+
         self.player.calculate_stats()
         self.enemy.calculate_stats()
-        
+
         self.move = move
         self.user = self.player if is_player else self.enemy
+
+        #感染状態 発動条件
+        if self.user.status_effects.activate_effect("infected"):
+            self.message.append(f"{self.user.name}の感染の効果が発動した")
+            self.move = MStore().inst("attack")
+
         #使用技を発動者に記録
         self.user.moves.set_before_move(move)
         
@@ -85,7 +92,11 @@ class MoveProcessor:
         #眠り状態 回避不可
         if self.target.status_effects.has_effect("sleep"):
             can_be_dodged = False
-        
+
+        #石化状態 回避不可
+        if self.target.status_effects.has_effect("petrification"):
+            can_be_dodged = False
+
         #技を外す 確率計算
         if prob(100 - self.move.acc):
             self.message.append(f"{self.target.name}に当たらなかった")
@@ -121,6 +132,10 @@ class MoveProcessor:
         if self.target.status_effects.has_effect("sleep"):
             can_be_dodged = False
 
+        #石化状態 回避不可
+        if self.target.status_effects.has_effect("petrification"):
+            can_be_dodged = False
+
         #硬化状態 ダメージ減衰
         if self.target.status_effects.has_effect("hardening"):
             if damage > 0:
@@ -133,7 +148,17 @@ class MoveProcessor:
     
     #特殊技
     def special_move(self):
-        #self.message.append()
+        #回避可能か
+        can_be_dodged = True
+
+        #眠り状態 回避不可
+        if self.target.status_effects.has_effect("sleep"):
+            can_be_dodged = False
+
+        #石化状態 回避不可
+        if self.target.status_effects.has_effect("petrification"):
+            can_be_dodged = False
+            
         return True
     
     #ダメージ計算

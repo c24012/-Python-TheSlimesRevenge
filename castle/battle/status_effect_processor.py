@@ -47,11 +47,10 @@ class StatusEffectProcessor:
         for _target in targets:
             #技が命中
             if damage <= 0:
-                damage_text = f"{_target.name}はダメージを受けていない"
+                self.message.append(f"{_target.name}はダメージを受けていない")
             else:
-                damage_text = f"{_target.name}は{damage}のダメージ"
+                self.message.append(f"{_target.name}は{damage}のダメージ")
                 _target.damage(damage)
-            self.message.append(damage_text)
         
     #状態変化を付与
     def give_effects(self,effect_data,master):

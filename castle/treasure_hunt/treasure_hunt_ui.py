@@ -25,7 +25,7 @@ class TreasureHuntUI:
     #--お宝選択--#
     def select_treasure(self,treasures,redo=False):
         texts = []
-        texts.append([1,text.text(f"お宝を発見した！何を持っていく？",head=1)])
+        texts.append([1,text.text(f"お宝部屋のようだ！何を持っていく？",head=1)])
 
         for i in range(3):
             name = treasures[i][0].name
@@ -34,7 +34,7 @@ class TreasureHuntUI:
         texts.append([7,text.text("(*番号:詳細)",head=36)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
-        self.show_panel(info,"お宝採集",redo)
+        self.show_panel(info,"お宝部屋",redo)
 
     #--お宝入手--#
     def got_a_treasure(self,treasure,redo=False):
@@ -44,7 +44,7 @@ class TreasureHuntUI:
         texts.append([7,text.text("(Enter)",head=40)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
-        self.show_panel(info,"お宝採集",redo)
+        self.show_panel(info,"お宝部屋",redo)
 
     #--お宝詳細--#
     def treasure_info(self,treasure,redo=False):

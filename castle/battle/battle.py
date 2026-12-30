@@ -39,7 +39,7 @@ class Battle:
             self.battle_turn[0] += 1
             
             #敵の技選択確率を前もって決めておく
-            self.enemy.set_planned_move(self.player)
+            self.enemy.set_planned_move(self.player,self.battle_turn[0])
             
             #状態チェック
             self.status_effects_check()

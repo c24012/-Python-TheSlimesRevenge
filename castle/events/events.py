@@ -4,16 +4,16 @@ from datastores.chara_datastore import CharaDataStore as CStore
 from datastores.status_effect_datastore import StatusEffectDataStore as SEStore
 from datastores.move_datastore import MoveDataStore as MStore
 from castle.battle.battle import Battle
-from .explore_ui import ExploreUI
+from .events_ui import EventsUI
 
-class Explore:
+class Events:
     def __init__(self,player,floor):
         self.player = player
         self.floor = floor
         self.ui_texts = [""] * 16
         self.i = 0
         self.data = self.choices_event()
-        self.ui = ExploreUI(player,floor)
+        self.ui = EventsUI(player,floor)
         self.is_dead = False
         self.is_cancel = False
         self.start()
@@ -28,10 +28,10 @@ class Explore:
         event_data = load_json(f"events/{event_tag}.json")
         return event_data
 
-    #--探索開始--#
+    #--イベント開始--#
     def start(self):
         #導入UI
-        enter(self.ui.start_explore)
+        #enter(self.ui.start_explore)
         #フレームテキストにイベント名を登録
         self.ui.set_frame_text(self.data["name"])
         #メインイベント起動

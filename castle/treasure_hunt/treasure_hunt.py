@@ -12,7 +12,7 @@ class TreasureHunt:
         
     def start(self):
         #導入UI
-        enter(self.ui.start_treasure_hunt)
+        #enter(self.ui.start_treasure_hunt)
         #抽選
         self.choices_treasure()
         #選択

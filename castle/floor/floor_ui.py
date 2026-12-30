@@ -20,38 +20,131 @@ class FloorUI:
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,f"{self.get_f()}階",redo)
-        
-    #--休憩部屋--#
-    def bleak_room(self,hp,st,redo=False):
+
+    #--部屋入り--#
+    def enter_room(self,room_num,redo=False):
         texts = []
-        texts.append([1,text.text(f"上に進む階段を見つけた！",head=1)])
-        texts.append([3,text.text(f"{self.player.name}は少し休憩して次の階へ進んだ",head=1)])
-        i = 4
+        texts.append([3,text.center(f"{self.player.name}は[ {room_num} ]の部屋の探索に向かった")])
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
+
+    #--部屋無効--#
+    def empty_room(self,room_num,redo=False):
+        texts = []
+        texts.append([3,text.center(f"[ {room_num} ]の部屋にはもう何もなかった")])
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
+        
+    #--休憩部屋確認--#
+    def is_rest(self,redo=False):
+        texts = []
+        texts.append([2,text.center("休憩できそうな部屋を見つけた！")])
+        texts.append([3,text.center("休憩していこうか？(1部屋につき1度のみ)")])
+        texts.append([5,text.center("(y:休憩する / n:もどる)")])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
+
+    #--休憩部屋で回復--#
+    def rest_area(self,hp,st,redo=False):
+        texts = []
+        texts.append([1,text.text(f"{self.player.name}は少し休憩することにした",head=1)])
+        i = 3
         if hp > 0:
             texts.append([i,text.text(f"HPが{hp}回復した",head=2)])
-            i += 1
+            i += 2
         if st > 0:
             texts.append([i,text.text(f"STが{st}回復した",head=2)])
         texts.append([7,text.text("(Enter)",head=40)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,f"{self.get_f()}階",redo)
+
+    #--階段--#
+    def stairs(self,redo=False):
+        texts = []
+        texts.append([2,text.center("上に進む階段を見つけた！")])
+        texts.append([3,text.center("次の階に進む？")])
+        texts.append([5,text.center(f"(y:進む / n:もどる)")])
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
+
+    #--次の階へ--#
+    def next_floor(self,redo=False):
+        texts = []
+        texts.append([3,text.center(f"{self.player.name}は次の階へ進んだ")])
+        texts.append([7,text.text("(Enter)",head=40)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
         
+        
+		
     #-- ↓ プレイヤーのコマンド選択 ↓ --#
     
     #--行動選択--#
-    def select_action(self,enemy_name,redo=False):
+    def select_action(self,redo=False):
         texts = []
-        if enemy_name is None:
-            texts.append([1,text.text("なにをする？",head=1)])
-        else:
-            texts.append([1,text.text(f"なにをする？(戦闘:{enemy_name})",head=1)])
-        texts.append([3,text.horiz(["1: 戦闘","2: お宝採集","3: 探索"],head=3)])
-        texts.append([5,text.horiz(["4: 技確認","5: 能力確認","6: お宝確認"],head=3)])
+        texts.append([1,text.text("なにをする？",head=1)])
+        texts.append([3,text.horiz(["1: 探索","2: 技確認"],head=3)])
+        texts.append([5,text.horiz(["3: 能力確認","4: お宝確認"],head=3)])
         texts.append([7,text.text("(0:リタイア)",head=1)])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,f"{self.get_f()}階",redo)
+
+	#--部屋選択--#
+    def select_room(self,rooms,redo=False):
+        texts = []
+        room_num = []
+        battle_room = []
+        treasure_room = []
+        event_room = []
+        rest_room = []
+        next_room = None
+        for i in range(len(rooms)):
+            if rooms[i][0] == "treasure":
+                num = i+1 if rooms[i][1] else "?"
+                treasure_room.append(num)
+            elif rooms[i][0] == "event":
+                num = i+1 if rooms[i][1] else "?"
+                event_room.append(num)
+            elif rooms[i][0] == "rest":
+                if rooms[i][1]:
+                    num = [i+1,(f"(x)" if rooms[i][2] else f"(o)")]
+                else:
+                    num = ["?",""]
+                rest_room.append(num)
+            elif rooms[i][0] == "next":
+                next_room = i+1 if rooms[i][1] else "?"
+            else:
+                num = i+1 if rooms[i][1] else "?"
+                battle_room.append(num)
+            room_num.append(f"- {i+1} -" if rooms[i][1] else f"  {i+1}  ")
+        texts.append([1,text.text(f"|{room_num[0]}|{room_num[1]}|{room_num[2]}|     戦闘: {battle_room[0]} , {battle_room[1]}",head=3)])
+        texts.append([2,text.text(f"-------------------     お宝: {treasure_room[0]} , {treasure_room[1]}",head=3)])
+        texts.append([3,text.text(f"|{room_num[3]}|{room_num[4]}|{room_num[5]}|     イベント: {event_room[0]} , {event_room[1]}",head=3)])
+        texts.append([4,text.text(f"-------------------     休憩: {rest_room[0][0]}{rest_room[0][1]} , {rest_room[1][0]}{rest_room[1][1]}",head=3)])
+        texts.append([5,text.text(f"|{room_num[6]}|{room_num[7]}|{room_num[8]}|     階段: {next_room}",head=3)])
+        texts.append([7,text.text("(0:もどる)",head=1)])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,f"{self.get_f()}階",redo)
+
+    #--部屋選択確認--#
+    def is_enter_room(self,room_num,redo=False):
+        texts = []
+        texts.append([2,text.center(f"[ {room_num} ]の部屋を探索しますか？")])
+        texts.append([5,text.center(f"(Enter,y:探索 / 0,n:やめる)")])
+        #改行を挿入
+        info = text.place_strings_at_lines(texts,line_count=8)
+        self.show_panel(info,"探索",redo)
         
     #--技確認--#
     def move_list(self,page,redo=False):
@@ -245,8 +338,7 @@ class FloorUI:
     def retire(self,redo=False):
         texts = []
         texts.append([2,text.center(f"挑戦を諦めてゲームを終了しますか？")])
-        texts.append([4,text.center(f"")])
-        texts.append([6,text.center(f"(y:諦める / n:もどる)")])
+        texts.append([5,text.center(f"(y:諦める / n:もどる)")])
         #改行を挿入
         info = text.place_strings_at_lines(texts,line_count=8)
         self.show_panel(info,"リタイア",redo)

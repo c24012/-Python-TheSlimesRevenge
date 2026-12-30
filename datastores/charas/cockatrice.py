@@ -14,7 +14,7 @@ class Cockatrice(BaseChara):
         self.encount_ms = "甲高い音で鳴いている"	  #エンカウントメッセージ
 
     #次の技選択予定
-    def set_planned_move(self,player):
+    def set_planned_move(self,player,turn):
         moves = {"攻撃":6,"ファイア":5,"毒づき":4,"石化の叫び":3,"様子を見る":1,"休憩":0}
         #プレイヤーが石化状態だと選ばれない
         if player.status_effects.has_effect(effect_name="石化"):
@@ -37,7 +37,6 @@ class Cockatrice(BaseChara):
         self.exclude_move_list(moves)
         #ガンマ分布化
         self.planned_move = self.generate_move_probabilities(moves)
-        print(self.planned_move)
         
     #行動AI
     def action(self,player):
