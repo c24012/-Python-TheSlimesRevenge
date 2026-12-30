@@ -7,7 +7,8 @@ class Hardening(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "硬化",
-            turn = turn
+            turn = turn,
+            category = "buff"
             )
         self.set_info("受けるダメージを70%軽減","技のダメージを受けた時、この状態を解除する")
     #技のダメージを受けた時
@@ -19,7 +20,8 @@ class Blindness(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "盲目",
-            turn = turn
+            turn = turn,
+            category = "debuff"
             )
         self.set_info("技の命中が30%低下")
     #効果処理
@@ -31,7 +33,8 @@ class Enraged(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "怒り",
-            turn = turn
+            turn = turn,
+            category = "mixed"
             )
         self.set_modifier(at=1,df=-1,md=-1)
         self.set_info("攻撃+1,防御-1,魔防-1")
@@ -41,7 +44,8 @@ class PowerCharge(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "ためる",
-            level = level
+            level = level,
+            category = "buff"
             )
         self.set_info("攻撃+[1×Lv]","物理技を使用すると効果を失う")
 
@@ -50,7 +54,8 @@ class ConsecutiveAttacks(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "連撃",
-            level = level
+            level = level,
+            category = "buff"
             )
         self.set_info("物理技使用後、[10xLv]%の確率でもう一度行動できる。")
     #効果処理
@@ -64,7 +69,8 @@ class SneakABite(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "つまみ食い",
-            level = level
+            level = level,
+            category = "buff"
         )
         self.set_info("行動開始時、HPが1/4以下の時にHPを[10xLv]%回復し、この状態を解除する。")
     #自分のターン開始時
@@ -81,7 +87,8 @@ class FlameFist(BaseStatusEffect):
         super().__init__(
             name = "炎の拳",
             level = level,
-            effects = [SED(tag="burn",target='o',acc=100,turn=2)]
+            effects = [SED(tag="burn",target='o',acc=100,turn=2)],
+            category = "buff"
         )
         self.set_info("技[攻撃]で敵にダメージを与えた際に[20xLv]%の確率で敵に[やけど(2ターン)]を付与。")
     #攻撃時
@@ -97,7 +104,8 @@ class Burn(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "火傷",
-            turn = turn
+            turn = turn,
+            category = "debuff"
         )
         self.set_modifier(df=-1)
         self.set_info("防御-1","行動終了時、最大HP4%分のダメージを受ける")
@@ -113,7 +121,8 @@ class Sleep(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "眠り",
-            turn = turn
+            turn = turn,
+            category = "debuff"
         )
         self.set_modifier(df=-1,md=-1)
         self.set_info("防御-1,魔防-1","行動不能","技のダメージを受けた時、この状態を解除する")
@@ -126,7 +135,8 @@ class Poison(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "毒",
-            turn = turn
+            turn = turn,
+            category = "debuff"
         )
         self.set_modifier(df=-1)
         self.set_info("行動終了時、最大HP6%分のダメージを受ける")

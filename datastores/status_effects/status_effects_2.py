@@ -7,7 +7,8 @@ class Petrification(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "石化",
-            turn = turn
+            turn = turn,
+            category = "debuff"
         )
         self.set_modifier(df=1,md=1)
         self.set_info("防御+1,魔防+1","行動不能")
@@ -18,7 +19,8 @@ class Infected(BaseStatusEffect):
         super().__init__(
             name = "感染",
             turn = turn,
-            level = level
+            level = level,
+            category = "debuff"
         )
         self.set_modifier(at=-1)
         self.set_info("攻撃-1","自分が技を使用する時、使用する技が[15×Lv]%の確率で「攻撃」に変化する")
@@ -33,7 +35,8 @@ class Insensitive(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "鈍感",
-            turn = turn
+            turn = turn,
+            category = "mixed"
         )
         self.set_info("自分の能力変化の影響をうけない")
         
@@ -42,7 +45,8 @@ class Revive(BaseStatusEffect):
     def __init__(self,turn,level):
         super().__init__(
             name = "蘇生",
-            level = level
+            level = level,
+            category = "buff"
         )
         self.set_info("HPが0になった時、HP[10×Lv]%で復活し、この状態を解除する")
     #死亡時

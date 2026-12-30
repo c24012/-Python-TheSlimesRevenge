@@ -190,7 +190,7 @@ class BaseStatusEffects:
         for i in range(len(self.effects)):
             if isinstance(self.effects[i],effect_class):
                 self.effects[i].level += lv
-                self.effects[i].level = min(self.effects[i].level,3)
+                self.effects[i].level = min(self.effects[i].level,5)
         
     #特定の状態を持っているかを取得
     def has_effect(self,effect_tag=None,effect_class=None,effect_name=None):

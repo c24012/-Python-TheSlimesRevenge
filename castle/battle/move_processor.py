@@ -45,9 +45,9 @@ class MoveProcessor:
         self.message.append(f"{self.user.name}の{self.move.name}！")
         
         targets = []
-        if move.target == 's':
+        if self.move.target == 's':
             targets = [self.user]
-        elif move.target == 'o':
+        elif self.move.target == 'o':
             targets = [self.target]
         else:
             targets = [self.user,self.target]
@@ -55,9 +55,9 @@ class MoveProcessor:
         for _target in targets:
             self.target = _target
             is_hit = False
-            if move.category == "physical":
+            if self.move.category == "physical":
                 is_hit = self.physical_move()
-            elif move.category == "magical":
+            elif self.move.category == "magical":
                 is_hit = self.magical_move()
             else:
                 is_hit = self.special_move()
@@ -65,15 +65,15 @@ class MoveProcessor:
             #命中後処理
             if is_hit:
                 #技の状態変化付与
-                if move.effects is not None:
-                    for _effect in move.effects:
+                if self.move.effects is not None:
+                    for _effect in self.move.effects:
                         self.give_effects(_effect)
                 #体力回復
-                if move.rec_hp is not None:
-                    self.recovey_hp(move.rec_hp[0],move.rec_hp[1])
+                if self.move.rec_hp is not None:
+                    self.recovey_hp(self.move.rec_hp[0],self.move.rec_hp[1])
                 #スタミナ回復
-                if move.rec_st is not None:
-                    self.recovey_st(move.rec_st[0],move.rec_st[1])
+                if self.move.rec_st is not None:
+                    self.recovey_st(self.move.rec_st[0],self.move.rec_st[1])
 
                 #技命中イベント発火
                 _target.status_effects.event_trigger("on_be_attacked")
@@ -217,7 +217,7 @@ class MoveProcessor:
                 #レベルの要素を持つ場合
                 if _effect.level is not None:
                     #レベルが最大ではない時は強化
-                    if _target.status_effects.get_effect(effect_data.effect).level < 5:
+                    if _target.status_effects.get_effect(effect_class=effect_data.effect).level < 5:
                         self.message.append(f"{_target.name}の{_effect.name}状態が強化された")
                         _target.status_effects.level_up(effect_data.effect,_effect.level)
                     #レベル最大時は何も起こらない

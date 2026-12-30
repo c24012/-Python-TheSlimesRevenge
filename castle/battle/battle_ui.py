@@ -137,6 +137,16 @@ class BattleUI:
 
         effect = effect_class.instance_effect()
 
+        category_text = ""
+        if effect.category is None:
+            pass
+        elif effect.category == "buff":
+            category_text = "[強化] "
+        elif effect.category == "debuff":
+            category_text = "[弱化] "
+        elif effect.category == "mixed":
+            category_text = "[混合] "
+
         type_text =""
         if effect.turn is not None and effect.level is not None:
             type_text = "ターンX , Lv:X"
@@ -146,7 +156,7 @@ class BattleUI:
             type_text = "Lv:X"
         
         texts = []
-        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[category_text + type_text,20]])])
 
         if effect.effects is not None:
             effect_texts = ""
@@ -222,6 +232,17 @@ class BattleUI:
         else:
             effect = self.enemy.status_effects.effects[page*5 + num - 1]
             
+
+        category_text = ""
+        if effect.category is None:
+            pass
+        elif effect.category == "buff":
+            category_text = "[強化] "
+        elif effect.category == "debuff":
+            category_text = "[弱化] "
+        elif effect.category == "mixed":
+            category_text = "[混合] "
+
         type_text =""
         if effect.turn is not None and effect.level is not None:
             type_text = "ターンX , Lv:X"
@@ -231,7 +252,7 @@ class BattleUI:
             type_text = "Lv:X"
         
         texts = []
-        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[category_text + type_text,20]])])
 
         if effect.effects is not None:
             effect_texts = ""
@@ -328,6 +349,16 @@ class BattleUI:
 
         effect = effect_class.instance_effect()
 
+        category_text = ""
+        if effect.category is None:
+            pass
+        elif effect.category == "buff":
+            category_text = "[強化] "
+        elif effect.category == "debuff":
+            category_text = "[弱化] "
+        elif effect.category == "mixed":
+            category_text = "[混合] "
+
         type_text =""
         if effect.turn is not None and effect.level is not None:
             type_text = "ターンX , Lv:X"
@@ -337,7 +368,7 @@ class BattleUI:
             type_text = "Lv:X"
         
         texts = []
-        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[category_text + type_text,20]])])
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])

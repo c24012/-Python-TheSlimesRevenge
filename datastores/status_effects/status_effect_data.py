@@ -1,4 +1,4 @@
-#技が持つ状態付与のデータ
+#状態付与のデータ
 class StatusEffectData:
     def __init__(self,tag,target,acc=100,turn=None,level=None):
         from datastores.status_effect_datastore import StatusEffectDataStore as SEStore

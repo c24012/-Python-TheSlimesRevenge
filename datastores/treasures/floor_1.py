@@ -104,3 +104,16 @@ class AmbushOrb(BaseTreasure):
             name = "闇討ちの呪玉"
         )
         self.set_info("休憩部屋でHPの回復量が5%減少")
+
+#テスト用
+class TestTreasure(BaseTreasure):
+    def __init__(self):
+        super().__init__(
+            name = "お宝テスト",
+            effects = [SED(tag="infected",target='s',acc=100,turn=5,level=5)]
+            )
+        self.set_info("テスト用")
+    #--戦闘開始イベント--#
+    def on_start_battle(self):
+        #状態変化を付与
+        self.add_status_effect(self.effects)

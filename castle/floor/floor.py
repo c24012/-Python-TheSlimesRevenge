@@ -275,7 +275,7 @@ class Floor:
         effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
 
         #UI表示
-        result = enter(self.ui.status_effect_info_from_move,max_num=effect_cocunt,args=[effect])
+        result = enter(self.ui.status_effect_info_from_move,max_num=effect_cocunt,args=[effect],is_next=True)
         # 数値
         if isinstance(result,int):
             # 1∼2:付与する状態の詳細確認へ
@@ -297,7 +297,6 @@ class Floor:
         
     #--お宝確認--# 
     def treasure_list(self,page):
-        print("確認")
         #このページの技の数
         move_count = len(self.player.treasures.treasures) - (page * 9)
         #最大ページ数
@@ -329,7 +328,6 @@ class Floor:
                 
     #--お宝詳細--#
     def treasure_info(self,page,num):
-        print("詳細")
         #技データを取得
         treasure = self.player.treasures.treasures[page*9 + num - 1]
         #付与する状態の数を取得
@@ -354,7 +352,7 @@ class Floor:
         effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
 
         #UI表示
-        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect])
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect],is_next=True)
         # 数値
         if isinstance(result,int):
             # 1∼2:付与する状態の詳細確認へ

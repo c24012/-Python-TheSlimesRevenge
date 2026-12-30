@@ -82,6 +82,7 @@ class StatusEffectProcessor:
                 #レベルの要素を持つ場合
                 if _effect.level is not None:
                     #レベルが最大ではない時は強化
+                    print(_target.status_effects.get_effect(effect_class=effect_data.effect).level)
                     if _target.status_effects.get_effect(effect_class=effect_data.effect).level < 5:
                         self.message.append(f"{_target.name}の{_effect.name}状態が強化された")
                         _target.status_effects.level_up(effect_data.effect,_effect.level)

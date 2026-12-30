@@ -180,7 +180,7 @@ class Battle:
 
             #連撃発動
             if _chara.status_effects.activate_effect("consecutive_attacks"):
-                enter(self.ui.free,args=[[f"{self._chara.name}の連撃の効果が発動した！"]])
+                enter(self.ui.free,args=[[f"{_chara.name}の連撃の効果が発動した！"]])
                 turn += 1
     
     #--状態チェック--#
@@ -417,18 +417,39 @@ class Battle:
         effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
 
         #UI表示
-        result = enter(self.ui.status_effect_info,max_num=effect_cocunt,args=[page,is_player,num])
+        result = enter(self.ui.status_effect_info,max_num=effect_cocunt,args=[page,is_player,num],is_next=True)
         # 数値
         if isinstance(result,int):
             # 1∼2:付与する状態の詳細確認へ
             if 1 <= result <= 2:
-                self.status_effect_info_from_treasure(_effect.effects[result-1],page,num)
+                self.status_effect_info_from_status_effect(_effect.effects[result-1],page,is_player,num)
             else:
                 #技一覧にもどる
                 self.check_status_effect(page,is_player)
         else:
             #技一覧にもどる
             self.check_status_effect(page,is_player)
+
+                    
+    #--状態変化の付与状態詳細--#
+    def status_effect_info_from_status_effect(self,effect,page,is_player,num):
+        _effect = effect.instance_effect()
+        #付与する状態の数を取得
+        effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
+
+        #UI表示
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect],is_next=True)
+        # 数値
+        if isinstance(result,int):
+            # 1∼2:付与する状態の詳細確認へ
+            if 1 <= result <= 2:
+                self.status_effect_info_from_status_effect(_effect.effects[result-1],page,is_player,num)
+            else:
+                #状態詳細にもどる
+                self.status_effect_info(page,is_player,num)
+        else:
+            #状態詳細にもどる
+            self.status_effect_info(page,is_player,num)
     
     #--ステータス確認--#
     def check_stats(self):
@@ -498,7 +519,7 @@ class Battle:
         effect_cocunt = 0 if _effect.effects is None else len(_effect.effects)
 
         #UI表示
-        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect])
+        result = enter(self.ui.status_effect_info_from_treasure,max_num=effect_cocunt,args=[effect],is_next=True)
         # 数値
         if isinstance(result,int):
             # 1∼2:付与する状態の詳細確認へ

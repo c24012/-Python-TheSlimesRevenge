@@ -47,6 +47,12 @@ class Moves(BaseMoves):
 class Treasures(BaseTreasures):
     def __init__(self):
         super().__init__([
+            "test",
+            "bracelet_of_chains",
+            "bracelet_of_chains",
+            "bracelet_of_chains",
+            "bracelet_of_chains",
+            "bracelet_of_chains"
         ])
         
 

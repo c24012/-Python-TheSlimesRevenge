@@ -2,7 +2,7 @@ from ui import Panel,Text
 
 panel = Panel()
 text = Text()
-floor_text = {1:" 1",2:" 2",3:" 3",4:" 4",5:" 5",6:" 6",7:" 7",8:" 8",9:" 9",10:"最上"}
+floor_text = {1:"１",2:"２",3:"３",4:"４",5:"５",6:"６",7:"７",8:"８",9:"９",10:"最上"}
 
 class FloorUI:
     def __init__(self,player,floor):
@@ -201,6 +201,16 @@ class FloorUI:
 
         effect = effect_class.instance_effect()
 
+        category_text = ""
+        if effect.category is None:
+            pass
+        elif effect.category == "buff":
+            category_text = "[強化] "
+        elif effect.category == "debuff":
+            category_text = "[弱化] "
+        elif effect.category == "mixed":
+            category_text = "[混合] "
+
         type_text =""
         if effect.turn is not None and effect.level is not None:
             type_text = "ターンX , Lv:X"
@@ -210,7 +220,7 @@ class FloorUI:
             type_text = "Lv:X"
         
         texts = []
-        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[category_text + type_text,20]])])
 
         if effect.effects is not None:
             effect_texts = ""
@@ -307,6 +317,16 @@ class FloorUI:
 
         effect = effect_class.instance_effect()
 
+        category_text = ""
+        if effect.category is None:
+            pass
+        elif effect.category == "buff":
+            category_text = "[強化] "
+        elif effect.category == "debuff":
+            category_text = "[弱化] "
+        elif effect.category == "mixed":
+            category_text = "[混合] "
+
         type_text =""
         if effect.turn is not None and effect.level is not None:
             type_text = "ターンX , Lv:X"
@@ -316,7 +336,7 @@ class FloorUI:
             type_text = "Lv:X"
         
         texts = []
-        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[type_text,20]])])
+        texts.append([1,text.horiz_free([[f"[ {effect.name} ]",1],[category_text + type_text,20]])])
         
         for i in range(len(effect.info)):
             texts.append([3+i,text.text(effect.info[i],head=3)])

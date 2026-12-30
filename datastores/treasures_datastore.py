@@ -1,8 +1,11 @@
+from .treasures.floor_1 import TestTreasure
 from .treasures.floor_1 import RustedKnife,BrokenWand,DirtyCloth,LightStone,BraceletOfChains,OldEncyclopedia,RoughHewnClub,EmergencyRation,FlameCharm,AmbushOrb
 
 class TreasuresDataStore:
     def __init__(self):
         self.treasures_data = {
+            #テスト
+            "test":TestTreasure,
             #--1階--#
             #採集
             "rusted_knife":RustedKnife,                 #錆びたナイフ
